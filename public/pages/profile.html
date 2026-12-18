@@ -1,0 +1,436 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="SpendSmart - Manage your personal profile.">
+
+    <title>My Profile | SpendSmart</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="../css/style.css">
+
+    <!-- JavaScript -->
+    <script src="../js/theme.js" defer></script>
+    <script src="../js/profile.js" defer></script>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <!-- LOGO -->
+        <div class="logo">
+            <div class="logo-icon">
+                <i data-lucide="wallet"></i>
+            </div>
+            <span>Spend<span class="logo-highlight">Smart</span></span>
+        </div>
+
+        <!-- MAIN NAVIGATION -->
+        <div class="sidebar-section">
+            <p class="sidebar-label">MENU</p>
+
+            <nav class="navigation">
+
+                <a href="../index.html" class="nav-link">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="transactions.html" class="nav-link">
+                    <i data-lucide="arrow-left-right"></i>
+                    <span>Transactions</span>
+                </a>
+
+                <a href="budgets.html" class="nav-link">
+                    <i data-lucide="wallet"></i>
+                    <span>Budgets</span>
+                </a>
+
+                <a href="reports.html" class="nav-link">
+                    <i data-lucide="chart-no-axes-combined"></i>
+                    <span>Reports</span>
+                </a>
+
+            </nav>
+        </div>
+
+        <!-- PREFERENCES -->
+        <div class="sidebar-section">
+            <p class="sidebar-label">PREFERENCES</p>
+
+            <nav class="navigation">
+
+                <a href="profile.html" class="nav-link active">
+                    <i data-lucide="user-round"></i>
+                    <span>My Profile</span>
+                </a>
+
+                <button class="nav-link" id="themeToggle" type="button">
+                    <i data-lucide="moon"></i>
+                    <span>Dark Mode</span>
+                </button>
+
+            </nav>
+        </div>
+
+        <!-- USER PROFILE -->
+        <div class="sidebar-bottom">
+            <div class="user-profile">
+
+                <div class="avatar">SP</div>
+
+                <div class="user-details">
+                    <h4>SpendSmart User</h4>
+                    <p>Personal Account</p>
+                </div>
+
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- MOBILE SIDEBAR OVERLAY -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- PAGE HEADER -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button class="icon-button menu-toggle" id="menuToggle"
+                    type="button" aria-label="Toggle sidebar">
+                    <i data-lucide="menu"></i>
+                </button>
+
+                <div>
+                    <h1>My Profile</h1>
+                    <p>Manage your personal information and preferences.</p>
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- PROFILE CONTENT WILL BE ADDED HERE -->
+
+<!-- PROFILE CONTENT -->
+<section class="profile-content">
+
+    <!-- PROFILE OVERVIEW -->
+    <div class="content-card profile-overview">
+
+        <div class="profile-cover"></div>
+
+        <div class="profile-main">
+
+            
+<div class="profile-avatar" id="profileAvatar">
+    <span id="profileAvatarInitials">SP</span>
+
+    <img
+        id="profileAvatarImage"
+        src=""
+        alt="Profile picture"
+        hidden
+    >
+
+    <button
+        type="button"
+        class="profile-photo-edit"
+        id="uploadProfilePictureBtn"
+        aria-label="Change profile picture"
+        title="Change profile picture"
+    >
+        <i data-lucide="camera"></i>
+    </button>
+</div>
+
+<input type="file" id="profilePictureInput" accept="image/*" hidden>
+
+            <div class="profile-info">
+                <h2>SpendSmart User</h2>
+                <p>Personal Account</p>
+
+                <span class="profile-status">
+                    <span class="status-dot"></span>
+                    Active Account
+                </span>
+            </div>
+
+            <button class="primary-button" id="editProfileBtn" type="button">
+                <i data-lucide="user-pen"></i>
+                Edit Profile
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- PERSONAL INFORMATION -->
+<section class="content-card personal-info-card">
+
+    <div class="section-header">
+        <div>
+            <h3>Personal Information</h3>
+            <p>Your personal account details.</p>
+        </div>
+    </div>
+
+    <div class="profile-details-grid">
+
+        <div class="profile-detail">
+            <span>Full Name</span>
+            <h4 id="profileName">Not set</h4>
+        </div>
+
+        <div class="profile-detail">
+            <span>Email Address</span>
+            <h4 id="profileEmail">Not set</h4>
+        </div>
+
+        <div class="profile-detail">
+            <span>Phone Number</span>
+            <h4 id="profilePhone">Not set</h4>
+        </div>
+
+        <div class="profile-detail">
+            <span>Account Type</span>
+            <h4>Personal Account</h4>
+        </div>
+
+        <div class="profile-detail">
+            <span>Member Since</span>
+            <h4 id="memberSince">December 2026</h4>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- PROFILE SETTINGS -->
+<section class="content-card profile-settings-card">
+
+    <div class="section-header">
+        <div>
+            <h3>Account Settings</h3>
+            <p>Manage your account preferences.</p>
+        </div>
+    </div>
+
+    <div class="settings-list">
+
+        <div class="setting-item">
+            <div class="setting-info">
+                <i data-lucide="lock"></i>
+                <div>
+                    <h4>Password & Security</h4>
+                    <p>Manage your account password.</p>
+                </div>
+            </div>
+
+             <button
+                class="secondary-button"
+                id="changePasswordBtn"
+                type="button"
+            >
+                Change Password
+            </button>
+        </div>
+
+        <div class="setting-item">
+            <div class="setting-info">
+                <i data-lucide="palette"></i>
+                <div>
+                    <h4>Appearance</h4>
+                    <p>Choose your preferred website theme.</p>
+                </div>
+            </div>
+
+            <button class="secondary-button" id="profileThemeBtn" type="button">
+                Change Theme
+            </button>
+        </div>
+
+    </div>
+    <div class="setting-item">
+    <div class="setting-info">
+        <i data-lucide="log-out"></i>
+        <div>
+            <h4>Logout</h4>
+            <p>Sign out of your SpendSmart account.</p>
+        </div>
+    </div>
+
+    <button class="secondary-button" id="logoutBtn" type="button">
+        Logout
+    </button>
+</div>
+
+</section>
+
+
+
+
+    </main>
+
+    <!-- INITIALIZE ICONS -->
+    <script>
+        lucide.createIcons();
+    </script>
+
+<!-- EDIT PROFILE MODAL -->
+<div class="modal-overlay" id="editProfileModal">
+
+    <div class="modal-container">
+
+        <div class="modal-header">
+            <div>
+                <h3>Edit Profile</h3>
+                <p>Update your personal information.</p>
+            </div>
+
+            <button type="button" class="modal-close" id="closeProfileModal">
+                &times;
+            </button>
+        </div>
+
+        <form id="editProfileForm">
+
+            <div class="form-group">
+                <label for="editProfileName">Full Name</label>
+                <input
+                    type="text"
+                    id="editProfileName"
+                    placeholder="Enter your full name"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="editProfileEmail">Email Address</label>
+                <input
+                    type="email"
+                    id="editProfileEmail"
+                    placeholder="Enter your email address"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="editProfilePhone">Phone Number</label>
+                <input
+                    type="tel"
+                    id="editProfilePhone"
+                    placeholder="Enter your phone number"
+                >
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="secondary-button" id="cancelProfileEdit">
+                    Cancel
+                </button>
+
+                <button type="submit" class="primary-button">
+                    Save Changes
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- CHANGE PASSWORD MODAL -->
+<div class="password-modal" id="passwordModal">
+
+    <div class="password-modal-content">
+
+        <div class="password-modal-header">
+            <div>
+                <h3>Change Password</h3>
+                <p>Keep your account secure with a strong password.</p>
+            </div>
+
+            <button
+                type="button"
+                class="password-modal-close"
+                id="closePasswordModal"
+                aria-label="Close"
+            >
+                &times;
+            </button>
+        </div>
+
+        <form id="changePasswordForm">
+
+            <div class="password-field">
+                <label for="currentPassword">Current Password</label>
+                <input
+                    type="password"
+                    id="currentPassword"
+                    placeholder="Enter current password"
+                    required
+                >
+            </div>
+
+            <div class="password-field">
+                <label for="newPassword">New Password</label>
+                <input
+                    type="password"
+                    id="newPassword"
+                    placeholder="Enter new password"
+                    minlength="6"
+                    required
+                >
+            </div>
+
+            <div class="password-field">
+                <label for="confirmPassword">Confirm New Password</label>
+                <input
+                    type="password"
+                    id="confirmPassword"
+                    placeholder="Confirm new password"
+                    minlength="6"
+                    required
+                >
+            </div>
+
+            <p id="passwordMessage" aria-live="polite"></p>
+
+            <button type="submit" class="primary-button">
+                Update Password
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+
+</body>
+</html>

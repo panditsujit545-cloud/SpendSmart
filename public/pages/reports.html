@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports | SpendSmart</title>
+
+    <!-- MAIN STYLESHEET -->
+    <link rel="stylesheet" href="../css/style.css">
+
+    <!-- EXTERNAL LIBRARIES -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- PROJECT SCRIPTS -->
+    <script src="../js/theme.js" defer></script>
+    <script src="../js/reports.js" defer></script>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <!-- LOGO -->
+        <div class="logo">
+            <div class="logo-icon">
+                <i data-lucide="wallet"></i>
+            </div>
+
+            <span>Spend<span class="logo-highlight">Smart</span></span>
+        </div>
+
+        <!-- MAIN NAVIGATION -->
+        <div class="sidebar-section">
+            <p class="sidebar-label">MENU</p>
+
+            <nav class="navigation">
+
+                <a href="../index.html" class="nav-link">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="transactions.html" class="nav-link">
+                    <i data-lucide="arrow-left-right"></i>
+                    <span>Transactions</span>
+                </a>
+
+                <a href="budgets.html" class="nav-link">
+                    <i data-lucide="wallet"></i>
+                    <span>Budgets</span>
+                </a>
+
+                <a href="reports.html" class="nav-link active">
+                    <i data-lucide="chart-no-axes-combined"></i>
+                    <span>Reports</span>
+                </a>
+
+            </nav>
+        </div>
+
+        <!-- PREFERENCES -->
+        <div class="sidebar-section">
+            <p class="sidebar-label">PREFERENCES</p>
+
+            <nav class="navigation">
+
+                <a href="profile.html" class="nav-link">
+                    <i data-lucide="user-round"></i>
+                    <span>My Profile</span>
+                </a>
+
+                <button class="nav-link" id="themeToggle" type="button">
+                    <i data-lucide="moon"></i>
+                    <span>Dark Mode</span>
+                </button>
+
+            </nav>
+        </div>
+
+        <!-- USER PROFILE -->
+        <div class="sidebar-bottom">
+            <div class="user-profile">
+
+                <div class="avatar">SP</div>
+
+                <div class="user-details">
+                    <h4>SpendSmart User</h4>
+                    <p>Personal Account</p>
+                </div>
+
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- MOBILE SIDEBAR OVERLAY -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- PAGE HEADER -->
+        <div class="page-header">
+
+            <!-- MOBILE MENU BUTTON -->
+            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation">
+                <i data-lucide="menu"></i>
+            </button>
+
+            <div>
+                <h1>Financial Reports</h1>
+                <p>Analyze your income and expenses.</p>
+            </div>
+
+            <!-- REPORT EXPORT BUTTONS -->
+            <div class="report-actions">
+
+                <button id="exportReportBtn" class="export-report-btn" type="button">
+                    <i data-lucide="file-spreadsheet"></i>
+                    Export CSV
+                </button>
+
+                <button id="exportPdfBtn" class="export-report-btn" type="button">
+                    <i data-lucide="file-pdf"></i>
+                    Download PDF
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- REPORT FILTERS -->
+        <div class="report-filters">
+
+            <label for="reportPeriod">Report Period</label>
+
+            <select id="reportPeriod">
+                <option value="thisMonth">This Month</option>
+                <option value="lastMonth">Last Month</option>
+                <option value="thisYear">This Year</option>
+                <option value="allTime">All Time</option>
+            </select>
+
+        </div>
+
+
+        <!-- REPORT SUMMARY -->
+        <div class="report-summary">
+
+            <div class="summary-card">
+                <h3>Total Income</h3>
+                <p id="reportIncome">₹0</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Total Expenses</h3>
+                <p id="reportExpense">₹0</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Net Balance</h3>
+                <p id="reportBalance">₹0</p>
+            </div>
+
+        </div>
+
+
+        <!-- INCOME VS EXPENSE CHART -->
+        <section class="report-chart-section">
+
+            <h2>Income vs Expense</h2>
+
+            <div class="chart-container">
+                <canvas id="incomeExpenseChart"></canvas>
+            </div>
+
+        </section>
+
+
+        <!-- CATEGORY EXPENSE CHART -->
+        <section class="report-chart-section">
+
+            <h2>Expenses by Category</h2>
+
+            <div class="chart-container">
+                <canvas id="categoryExpenseChart"></canvas>
+            </div>
+
+        </section>
+
+
+        <!-- MONTHLY TREND CHART -->
+        <section class="report-chart-section">
+
+            <h2>Monthly Financial Trend</h2>
+
+            <div class="chart-container">
+                <canvas id="monthlyTrendChart"></canvas>
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- INITIALIZE LUCIDE ICONS -->
+    <script>
+        lucide.createIcons();
+    </script>
+
+</body>
+
+</html>

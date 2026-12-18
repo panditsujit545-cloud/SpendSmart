@@ -1,0 +1,343 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="SpendSmart - Manage your monthly budgets.">
+
+    <title>SpendSmart | Budget Management</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="../css/style.css">
+
+    <!-- JavaScript -->
+     <script src="../js/theme.js" defer></script>
+    <script src="../js/budget.js" defer></script>
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+
+            <div class="logo">
+                <div class="logo-icon">
+                    <i data-lucide="wallet"></i>
+                </div>
+                <span>Spend<span class="logo-highlight">Smart</span></span>
+            </div>
+
+            <div class="sidebar-section">
+                <p class="sidebar-label">MENU</p>
+
+                <nav class="navigation">
+
+                    <a href="../index.html" class="nav-link">
+                        <i data-lucide="layout-dashboard"></i>
+                        <span>Dashboard</span>
+                    </a>
+
+                    <a href="transactions.html" class="nav-link">
+                        <i data-lucide="arrow-left-right"></i>
+                        <span>Transactions</span>
+                    </a>
+
+                    <a href="budgets.html" class="nav-link active">
+                        <i data-lucide="wallet"></i>
+                        <span>Budgets</span>
+                    </a>
+
+                    <a href="reports.html" class="nav-link">
+                        <i data-lucide="chart-no-axes-combined"></i>
+                        <span>Reports</span>
+                    </a>
+
+                </nav>
+            </div>
+
+            <div class="sidebar-section">
+                <p class="sidebar-label">PREFERENCES</p>
+
+                <nav class="navigation">
+                    <a href="profile.html" class="nav-link">
+                        <i data-lucide="user-round"></i>
+                        <span>My Profile</span>
+                    </a>
+
+                    <button class="nav-link" id="themeToggle">
+                        <i data-lucide="moon"></i>
+                        <span>Dark Mode</span>
+                    </button>
+                </nav>
+            </div>
+
+            <div class="sidebar-bottom">
+                <div class="user-profile">
+                    <div class="avatar">SP</div>
+
+                    <div class="user-details">
+                        <h4>SpendSmart User</h4>
+                        <p>Personal Account</p>
+                    </div>
+                </div>
+            </div>
+
+        </aside>
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOPBAR -->
+            <header class="topbar">
+
+                <div class="topbar-left">
+
+                    <button class="icon-button menu-toggle" id="menuToggle"
+                        aria-label="Toggle sidebar">
+                        <i data-lucide="menu"></i>
+                    </button>
+
+                    <div>
+                        <h1>Budgets</h1>
+                        <p>Plan your spending and control your expenses.</p>
+                    </div>
+
+                </div>
+
+                <div class="topbar-right">
+                    <div class="current-date">
+                        <i data-lucide="calendar-days"></i>
+                        <span id="currentDate">Today</span>
+                    </div>
+                </div>
+
+            </header>
+
+            <!-- BUDGET CONTENT -->
+            <section class="dashboard-content">
+
+                <div class="page-intro">
+                    <div>
+                        <h2>Monthly Budgets</h2>
+                        <p>Manage your spending limits by category.</p>
+                    </div>
+
+                    <button class="primary-button" id="addBudgetBtn">
+                        <i data-lucide="plus"></i>
+                        Add Budget
+                    </button>
+                </div>
+
+                <!-- BUDGET SUMMARY -->
+                <section class="summary-grid">
+
+                    <article class="summary-card">
+                        <div class="card-top">
+                            <div class="card-icon balance-icon">
+                                <i data-lucide="wallet"></i>
+                            </div>
+                            <span class="card-tag">Total Budget</span>
+                        </div>
+
+                        <h2 id="totalBudget">₹0</h2>
+                        <p>Monthly budget limit</p>
+                    </article>
+
+                    <article class="summary-card">
+                        <div class="card-top">
+                            <div class="card-icon expense-icon">
+                                <i data-lucide="trending-down"></i>
+                            </div>
+                            <span class="card-tag">Total Spent</span>
+                        </div>
+
+                        <h2 id="totalSpent">₹0</h2>
+                        <p>Monthly expenses</p>
+                    </article>
+
+                    <article class="summary-card">
+                        <div class="card-top">
+                            <div class="card-icon income-icon">
+                                <i data-lucide="piggy-bank"></i>
+                            </div>
+                            <span class="card-tag">Remaining</span>
+                        </div>
+
+                        <h2 id="remainingBudget">₹0</h2>
+                        <p>Available budget</p>
+                    </article>
+
+                </section>
+
+                <!-- BUDGET LIST -->
+                <section class="content-card">
+
+                    <div class="section-header">
+                        <div>
+                            <h3>Your Category Budgets</h3>
+                            <p>Track your spending category by category.</p>
+                        </div>
+
+                        <select id="budgetMonth">
+                            <option value="1">January</option>
+                            <option value="2">February</option>
+                            <option value="3">March</option>
+                            <option value="4">April</option>
+                            <option value="5">May</option>
+                            <option value="6">June</option>
+                            <option value="7">July</option>
+                            <option value="8">August</option>
+                            <option value="9">September</option>
+                            <option value="10">October</option>
+                            <option value="11">November</option>
+                            <option value="12">December</option>
+                        </select>
+                        <label for="budgetYearFilter">Year</label>
+
+                        <select id="budgetYearFilter">
+                            <option value="2026">2026</option>
+                            <option value="2027">2027</option>
+                        </select>
+                    </div>
+
+                    <div id="budgetList">
+                        <p class="empty-state">No budgets found. Add your first budget!</p>
+                    </div>
+
+                </section>
+
+                <!-- FOOTER -->
+                <footer class="footer">
+                    <p>© 2026 SpendSmart. Manage your money smarter.</p>
+                </footer>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+    
+<!-- Add Budget Modal -->
+<div class="modal-overlay" id="budgetModal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <div>
+                <h2 id="budgetModalTitle">Create Budget</h2>
+                <p>Set a spending limit for a category.</p>
+            </div>
+
+            <button type="button" class="modal-close" id="closeBudgetModalBtn">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <form id="budgetForm">
+            <div class="form-group">
+                <label for="budgetCategory">Category</label>
+                <select id="budgetCategory" required>
+                    <option value="">Select category</option>
+                    <option value="Food">Food</option>
+                    <option value="Transport">Transport</option>
+                    <option value="Shopping">Shopping</option>
+                    <option value="Entertainment">Entertainment</option>
+                    <option value="Health">Health</option>
+                    <option value="Education">Education</option>
+                    <option value="Bills">Bills</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="budgetLimit">Budget Limit (₹)</label>
+                <input
+                    type="number"
+                    id="budgetLimit"
+                    min="1"
+                    placeholder="Enter budget amount"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="budgetYear">Year</label>
+                <input
+                    type="number"
+                    id="budgetYear"
+                    min="2020"
+                    max="2100"
+                    required
+                >
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="cancel-button" id="cancelBudgetModalBtn">
+                    Cancel
+                </button>
+
+                <button type="submit" class="primary-button" id="saveBudgetBtn">
+                    Save Budget
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<!-- Reusable Budget Card Template -->
+<template id="budgetCardTemplate">
+
+    <div class="budget-card">
+
+        <div class="budget-card-header">
+            <h3 data-category></h3>
+            <span data-percentage></span>
+        </div>
+
+        <div class="budget-card-amount">
+            <span data-spent></span>
+            <strong data-limit></strong>
+        </div>
+
+        <div class="budget-progress">
+            <div class="budget-progress-fill" data-progress></div>
+        </div>
+
+        <p class="budget-remaining" data-remaining></p>
+        <p class="budget-alert" data-alert></p>
+
+        <div class="budget-card-actions">
+            <button type="button" class="edit-budget-btn">
+                Edit
+            </button>
+
+            <button type="button" class="delete-budget-btn">
+                Delete
+            </button>
+        </div>
+
+    </div>
+
+</template>
+</body>
+</html>
+

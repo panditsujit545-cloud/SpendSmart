@@ -1,0 +1,328 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="Create your SpendSmart account and manage your finances smarter.">
+
+    <title>Register | SpendSmart</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body class="auth-page">
+
+    <main class="auth-layout">
+
+        <!-- LEFT BRAND PANEL -->
+        <section class="auth-brand-panel">
+
+            <div class="auth-brand-content">
+
+                <!-- LOGO -->
+                <a href="../index.html" class="auth-logo">
+
+                    <span class="auth-logo-icon">
+                        <i data-lucide="wallet"></i>
+                    </span>
+
+                    <span>
+                        Spend<span>Smart</span>
+                    </span>
+
+                </a>
+
+
+                <!-- HERO CONTENT -->
+                <div class="auth-hero">
+
+                    <span class="auth-eyebrow">
+                        <span class="auth-eyebrow-dot"></span>
+                        YOUR FINANCIAL JOURNEY STARTS HERE
+                    </span>
+
+                    <h1>
+                        Build better<br>
+                        habits.<br>
+                        <span>Grow smarter.</span>
+                    </h1>
+
+                    <p>
+                        Start managing your money with confidence.
+                        Track your income, control your expenses
+                        and make every financial decision count.
+                    </p>
+
+                </div>
+
+
+                <!-- BENEFITS -->
+                <div class="auth-preview">
+
+                    <div class="auth-preview-header">
+
+                        <div>
+                            <span class="auth-preview-label">
+                                EVERYTHING IN ONE PLACE
+                            </span>
+
+                            <h2>Manage smarter.</h2>
+                        </div>
+
+                        <span class="auth-preview-icon">
+                            <i data-lucide="chart-no-axes-combined"></i>
+                        </span>
+
+                    </div>
+
+
+                    <div class="auth-preview-stats">
+
+                        <div>
+                            <span>
+                                <i data-lucide="wallet"></i>
+                                Track expenses
+                            </span>
+
+                            <strong>Stay organized</strong>
+                        </div>
+
+                        <div>
+                            <span>
+                                <i data-lucide="target"></i>
+                                Set budgets
+                            </span>
+
+                            <strong>Reach your goals</strong>
+                        </div>
+
+                    </div>
+
+
+                    <div class="auth-preview-footer">
+                        <i data-lucide="shield-check"></i>
+                        Simple tools for smarter money management.
+                    </div>
+
+                </div>
+
+
+                <!-- FOOTER -->
+                <div class="auth-brand-footer">
+                    <span>© 2026 SpendSmart</span>
+                    <span>Your journey towards financial clarity.</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- RIGHT REGISTER PANEL -->
+        <section class="auth-form-panel">
+
+            <div class="auth-form-wrapper">
+
+                <!-- MOBILE LOGO -->
+                <div class="auth-mobile-logo">
+
+                    <span class="auth-logo-icon">
+                        <i data-lucide="wallet"></i>
+                    </span>
+
+                    <span>
+                        Spend<span>Smart</span>
+                    </span>
+
+                </div>
+
+
+                <!-- FORM HEADING -->
+                <div class="auth-form-heading">
+
+                    <span class="auth-form-tag">
+                        GET STARTED
+                    </span>
+
+                    <h2>Create your account</h2>
+
+                    <p>
+                        Join SpendSmart and take control of your finances.
+                    </p>
+
+                </div>
+
+
+                <!-- REGISTER FORM -->
+                <form id="registerForm" class="premium-auth-form">
+
+                    <!-- NAME -->
+                    <div class="auth-input-group">
+
+                        <label for="name">Full name</label>
+
+                        <div class="auth-input-wrapper">
+
+                            <i data-lucide="user-round"></i>
+
+                            <input
+                                type="text"
+                                id="name"
+                                placeholder="Enter your full name"
+                                autocomplete="name"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- EMAIL -->
+                    <div class="auth-input-group">
+
+                        <label for="email">Email address</label>
+
+                        <div class="auth-input-wrapper">
+
+                            <i data-lucide="mail"></i>
+
+                            <input
+                                type="email"
+                                id="email"
+                                placeholder="name@example.com"
+                                autocomplete="email"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- PASSWORD -->
+                    <div class="auth-input-group">
+
+                        <label for="password">Create password</label>
+
+                        <div class="auth-input-wrapper">
+
+                            <i data-lucide="lock-keyhole"></i>
+
+                            <input
+                                type="password"
+                                id="password"
+                                placeholder="Minimum 6 characters"
+                                minlength="6"
+                                autocomplete="new-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="auth-password-toggle"
+                                id="togglePassword"
+                                aria-label="Show password"
+                            >
+                                <i data-lucide="eye"></i>
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- SUBMIT -->
+                    <button type="submit" class="premium-auth-btn">
+
+                        <span>Create your account</span>
+
+                        <i data-lucide="arrow-right"></i>
+
+                    </button>
+
+                    <p id="authMessage" class="auth-message" aria-live="polite"></p>
+
+                </form>
+
+
+                <!-- LOGIN LINK -->
+                <div class="auth-bottom-text">
+
+                    Already have an account?
+
+                    <a href="login.html">
+                        Sign in
+                        <i data-lucide="arrow-up-right"></i>
+                    </a>
+
+                </div>
+
+
+                <!-- SECURITY NOTE -->
+                <div class="auth-security-note">
+
+                    <i data-lucide="shield-check"></i>
+
+                    <span>Your information is protected with secure authentication.</span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ICON INITIALIZATION -->
+    <script>
+        lucide.createIcons();
+    </script>
+
+
+    <!-- AUTHENTICATION -->
+    <script src="../js/auth.js"></script>
+
+
+    <!-- PASSWORD VISIBILITY -->
+    <script>
+        const togglePassword = document.getElementById("togglePassword");
+        const passwordInput = document.getElementById("password");
+
+        togglePassword.addEventListener("click", () => {
+
+            const isPassword = passwordInput.type === "password";
+
+            passwordInput.type = isPassword ? "text" : "password";
+
+            togglePassword.innerHTML = isPassword
+                ? '<i data-lucide="eye-off"></i>'
+                : '<i data-lucide="eye"></i>';
+
+            togglePassword.setAttribute(
+                "aria-label",
+                isPassword ? "Hide password" : "Show password"
+            );
+
+            lucide.createIcons();
+
+        });
+    </script>
+
+</body>
+</html>
