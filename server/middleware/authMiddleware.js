@@ -11,9 +11,25 @@ const protect = (req, res, next) => {
             });
         }
 
-        const token = authHeader.split(" ")[1];
+        const token = authHeader.slice(7).trim();
 
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        if (!token || token.split(" ").length !== 1) {
+            return res.status(401).json({
+                message: "Invalid authentication token."
+            });
+        }
+
+        const decoded = jwt.verify(
+            token,
+            process.env.JWT_SECRET,
+            { algorithms: ["HS256"] }
+        );
+
+        if (!decoded.id) {
+            return res.status(401).json({
+                message: "Invalid authentication token."
+            });
+        }
 
         req.user = decoded;
 

@@ -16,12 +16,24 @@ const userSchema = new mongoose.Schema(
             lowercase: true,
             trim: true
         },
+        phone: {
+            type: String,
+            trim: true,
+            default: ""
+        },
 
-       password: {
+        // User profile picture URL
+        profilePicture: {
+            type: String,
+            default: null
+        },
+
+        password: {
             type: String,
             required: true,
             select: false
         },
+
         // Password reset token (hashed)
         resetPasswordToken: {
             type: String,

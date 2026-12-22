@@ -11,25 +11,31 @@
 
     <meta name="theme-color" content="#f8fafc">
 
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+
     <title>SpendSmart | Personal Finance Dashboard</title>
 
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
 
     <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@latest" defer></script>
 
     <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
 
     <!-- Stylesheets -->
     <link rel="stylesheet" href="css/style.css">
 
     <!-- JavaScript -->
-     <script src="js/theme.js" defer></script>
+    <script src="js/theme.js" defer></script>
     <script src="js/script.js" defer></script>
+
 </head>
 
 <body>
@@ -38,72 +44,92 @@
 
         <!-- ================= SIDEBAR ================= -->
 
-        <aside class="sidebar" id="sidebar">
+        <aside class="sidebar" id="sidebar" aria-label="Main sidebar">
 
             <div class="logo">
                 <div class="logo-icon">
-                    <i data-lucide="wallet"></i>
+                    <i data-lucide="wallet" aria-hidden="true"></i>
                 </div>
+
                 <span>Spend<span class="logo-highlight">Smart</span></span>
             </div>
 
             <div class="sidebar-section">
+
                 <p class="sidebar-label">MENU</p>
 
-                <nav class="navigation">
+                <nav class="navigation" aria-label="Main navigation">
 
-                    <a href="index.html" class="nav-link active">
-                        <i data-lucide="layout-dashboard"></i>
+                    <a href="index.html" class="nav-link active"
+                        aria-current="page">
+
+                        <i data-lucide="layout-dashboard" aria-hidden="true"></i>
                         <span>Dashboard</span>
+
                     </a>
 
                     <a href="pages/transactions.html" class="nav-link">
-                        <i data-lucide="arrow-left-right"></i>
+
+                        <i data-lucide="arrow-left-right" aria-hidden="true"></i>
                         <span>Transactions</span>
+
                     </a>
 
                     <a href="pages/budgets.html" class="nav-link">
-                        <i data-lucide="wallet"></i>
+
+                        <i data-lucide="wallet" aria-hidden="true"></i>
                         <span>Budgets</span>
+
                     </a>
 
                     <a href="pages/reports.html" class="nav-link">
-                        <i data-lucide="chart-no-axes-combined"></i>
+
+                        <i data-lucide="chart-no-axes-combined" aria-hidden="true"></i>
                         <span>Reports</span>
+
                     </a>
 
                 </nav>
+
             </div>
 
             <div class="sidebar-section">
+
                 <p class="sidebar-label">PREFERENCES</p>
 
-                <nav class="navigation">
+                <nav class="navigation" aria-label="Preferences navigation">
 
                     <a href="pages/profile.html" class="nav-link">
-                        <i data-lucide="user-round"></i>
+
+                        <i data-lucide="user-round" aria-hidden="true"></i>
                         <span>My Profile</span>
+
                     </a>
 
-                    <button class="nav-link" id="themeToggle">
-                        <i data-lucide="moon"></i>
+                    <button class="nav-link" id="themeToggle" type="button">
+
+                        <i data-lucide="moon" aria-hidden="true"></i>
                         <span>Dark Mode</span>
+
                     </button>
 
                 </nav>
+
             </div>
 
             <div class="sidebar-bottom">
 
                 <div class="sidebar-help">
+
                     <div class="help-icon">
-                        <i data-lucide="help-circle"></i>
+                        <i data-lucide="help-circle" aria-hidden="true"></i>
                     </div>
 
                     <div>
                         <h4>Need help?</h4>
                         <p>We're here for you.</p>
                     </div>
+
                 </div>
 
                 <div class="user-profile">
@@ -115,8 +141,12 @@
                         <p>Personal Account</p>
                     </div>
 
-                    <button class="icon-button" aria-label="Account options">
-                        <i data-lucide="more-horizontal"></i>
+                    <button class="icon-button"
+                        type="button"
+                        aria-label="Account options">
+
+                        <i data-lucide="more-horizontal" aria-hidden="true"></i>
+
                     </button>
 
                 </div>
@@ -124,6 +154,7 @@
             </div>
 
         </aside>
+
         <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 
@@ -139,10 +170,12 @@
 
                     <button class="icon-button menu-toggle"
                         id="menuToggle"
+                        type="button"
                         aria-label="Toggle sidebar"
-                        aria-expanded="false">
+                        aria-expanded="false"
+                        aria-controls="sidebar">
 
-                        <i data-lucide="menu"></i>
+                        <i data-lucide="menu" aria-hidden="true"></i>
 
                     </button>
 
@@ -156,19 +189,39 @@
                 <div class="topbar-right">
 
                     <div class="current-date">
-                        <i data-lucide="calendar-days"></i>
+
+                        <i data-lucide="calendar-days" aria-hidden="true"></i>
                         <span id="currentDate">Today</span>
+
                     </div>
 
                     <button class="icon-button notification-button"
+                        type="button"
                         aria-label="Notifications">
 
-                        <i data-lucide="bell"></i>
+                        <i data-lucide="bell" aria-hidden="true"></i>
                         <span class="notification-dot"></span>
 
                     </button>
 
-                    <div class="topbar-avatar">SP</div>
+                    
+                <a href="pages/profile.html"
+                class="topbar-avatar"
+                id="dashboardProfileAvatar"
+                aria-label="Go to My Profile"
+                title="My Profile">
+
+                    <span id="dashboardAvatarInitial">S</span>
+
+                    <img
+                        id="dashboardAvatarImage"
+                        src=""
+                        alt="Profile picture"
+                        hidden
+                    >
+
+                </a>
+
 
                 </div>
 
@@ -188,9 +241,11 @@
                         <p>Track your money and make smarter financial decisions.</p>
                     </div>
 
-                    <button class="primary-button" id="addTransactionBtn">
+                    <button class="primary-button"
+                        id="addTransactionBtn"
+                        type="button">
 
-                        <i data-lucide="plus"></i>
+                        <i data-lucide="plus" aria-hidden="true"></i>
                         Add Transaction
 
                     </button>
@@ -200,22 +255,23 @@
 
                 <!-- FINANCIAL SUMMARY CARDS -->
 
-                <section class="summary-grid">
+                <section class="summary-grid" aria-label="Financial summary">
 
                     <!-- BALANCE -->
 
                     <article class="summary-card balance-card">
 
                         <div class="card-top">
+
                             <div class="card-icon balance-icon">
-                                <i data-lucide="wallet"></i>
+                                <i data-lucide="wallet" aria-hidden="true"></i>
                             </div>
 
                             <span class="card-tag">Total Balance</span>
+
                         </div>
 
                         <h2 id="totalBalance">₹0.00</h2>
-
                         <p>Your available balance</p>
 
                     </article>
@@ -226,15 +282,16 @@
                     <article class="summary-card income-card">
 
                         <div class="card-top">
+
                             <div class="card-icon income-icon">
-                                <i data-lucide="trending-up"></i>
+                                <i data-lucide="trending-up" aria-hidden="true"></i>
                             </div>
 
                             <span class="card-tag">Total Income</span>
+
                         </div>
 
                         <h2 id="totalIncome">₹0.00</h2>
-
                         <p>This month's income</p>
 
                     </article>
@@ -245,15 +302,16 @@
                     <article class="summary-card expense-card">
 
                         <div class="card-top">
+
                             <div class="card-icon expense-icon">
-                                <i data-lucide="trending-down"></i>
+                                <i data-lucide="trending-down" aria-hidden="true"></i>
                             </div>
 
                             <span class="card-tag">Total Expenses</span>
+
                         </div>
 
                         <h2 id="totalExpense">₹0.00</h2>
-
                         <p>This month's spending</p>
 
                     </article>
@@ -264,15 +322,16 @@
                     <article class="summary-card savings-card">
 
                         <div class="card-top">
+
                             <div class="card-icon savings-icon">
-                                <i data-lucide="piggy-bank"></i>
+                                <i data-lucide="piggy-bank" aria-hidden="true"></i>
                             </div>
 
                             <span class="card-tag">Savings</span>
+
                         </div>
 
                         <h2 id="totalSavings">₹0.00</h2>
-
                         <p>Income minus expenses</p>
 
                     </article>
@@ -282,9 +341,9 @@
 
                 <!-- CHART SECTION -->
 
-                <section class="analytics-grid">
+                <section class="analytics-grid" aria-label="Financial analytics">
 
-                    <!-- EXPENSE ANALYTICS -->
+                    <!-- FINANCIAL ACTIVITY -->
 
                     <article class="content-card analytics-card">
 
@@ -296,15 +355,19 @@
                             </div>
 
                             <select id="chartPeriod" aria-label="Chart period">
+
                                 <option value="7">Last 7 days</option>
                                 <option value="30" selected>Last 30 days</option>
                                 <option value="90">Last 90 days</option>
+
                             </select>
 
                         </div>
 
                         <div class="chart-container">
-                            <canvas id="expenseChart"></canvas>
+                            <canvas id="expenseChart"
+                                role="img"
+                                aria-label="Chart showing income and expenses over time"></canvas>
                         </div>
 
                     </article>
@@ -321,14 +384,22 @@
                                 <p>Where your money goes</p>
                             </div>
 
-                            <button class="icon-button" aria-label="More options">
-                                <i data-lucide="ellipsis"></i>
+                            <button class="icon-button"
+                                type="button"
+                                aria-label="More options">
+
+                                <i data-lucide="ellipsis" aria-hidden="true"></i>
+
                             </button>
 
                         </div>
 
                         <div class="chart-container doughnut-container">
-                            <canvas id="categoryChart"></canvas>
+
+                            <canvas id="categoryChart"
+                                role="img"
+                                aria-label="Doughnut chart showing expense categories"></canvas>
+
                         </div>
 
                         <div class="category-legend" id="categoryLegend">
@@ -356,8 +427,10 @@
                         </div>
 
                         <a href="pages/transactions.html" class="view-all">
+
                             View All
-                            <i data-lucide="arrow-right"></i>
+                            <i data-lucide="arrow-right" aria-hidden="true"></i>
+
                         </a>
 
                     </div>
@@ -369,17 +442,19 @@
 
                         <div class="search-box">
 
-                            <i data-lucide="search"></i>
+                            <i data-lucide="search" aria-hidden="true"></i>
 
                             <input
                                 type="search"
                                 id="transactionSearch"
                                 placeholder="Search transactions..."
+                                aria-label="Search transactions"
                             >
 
                         </div>
 
-                        <select id="transactionFilter" aria-label="Filter transactions">
+                        <select id="transactionFilter"
+                            aria-label="Filter transactions">
 
                             <option value="all">All Transactions</option>
                             <option value="income">Income</option>
@@ -396,26 +471,33 @@
 
                         <table class="transaction-table">
 
-                            
-                        <thead>
-                            <tr>
-                                <th>TRANSACTION</th>
-                                <th>CATEGORY</th>
-                                <th>DATE</th>
-                                <th>AMOUNT</th>
-                                <th>TYPE</th>
-                                <th>REMARK</th>
-                                <th>ACTIONS</th>
-                            </tr>
-                        </thead>
+                            <thead>
+
+                                <tr>
+                                    <th scope="col">TRANSACTION</th>
+                                    <th scope="col">CATEGORY</th>
+                                    <th scope="col">DATE</th>
+                                    <th scope="col">AMOUNT</th>
+                                    <th scope="col">TYPE</th>
+                                    <th scope="col">REMARK</th>
+                                    <th scope="col">ACTIONS</th>
+                                </tr>
+
+                            </thead>
 
                             <tbody id="transactionList">
 
                                 <tr>
                                     <td colspan="7" class="empty-table">
-                                        <i data-lucide="receipt"></i>
+
+                                        <i data-lucide="receipt" aria-hidden="true"></i>
+
                                         <p>No transactions yet.</p>
-                                        <span>Add your first transaction to get started.</span>
+
+                                        <span>
+                                            Add your first transaction to get started.
+                                        </span>
+
                                     </td>
                                 </tr>
 
@@ -426,6 +508,7 @@
                     </div>
 
                 </section>
+
 
                 <!-- FOOTER -->
 
@@ -440,98 +523,140 @@
     </div>
 
 
-<!-- ADD TRANSACTION MODAL -->
-<div class="modal-overlay" id="transactionModal">
+    <!-- ================= ADD TRANSACTION MODAL ================= -->
 
-    <div class="modal-container">
+    <div class="modal-overlay" id="transactionModal">
 
-        <div class="modal-header">
-            <div>
-                <h2>Add Transaction</h2>
-                <p>Record your income or expenses.</p>
+        <div class="modal-container">
+
+            <div class="modal-header">
+
+                <div>
+                    <h2>Add Transaction</h2>
+                    <p>Record your income or expenses.</p>
+                </div>
+
+                <button class="modal-close"
+                    id="closeModalBtn"
+                    type="button"
+                    aria-label="Close transaction modal">
+
+                    <i data-lucide="x" aria-hidden="true"></i>
+
+                </button>
+
             </div>
 
-            <button class="modal-close" id="closeModalBtn" type="button">
-                <i data-lucide="x"></i>
-            </button>
+            <form id="transactionForm">
+
+                <div class="form-group">
+
+                    <label for="transactionTitle">Transaction Title</label>
+
+                    <input
+                        type="text"
+                        id="transactionTitle"
+                        placeholder="e.g. Monthly Salary"
+                        maxlength="100"
+                        required
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="transactionAmount">Amount (₹)</label>
+
+                    <input
+                        type="number"
+                        id="transactionAmount"
+                        placeholder="Enter amount"
+                        min="0.01"
+                        max="1000000000"
+                        step="0.01"
+                        required
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="transactionType">Transaction Type</label>
+
+                    <select id="transactionType" required>
+
+                        <option value="">Select type</option>
+                        <option value="income">Income</option>
+                        <option value="expense">Expense</option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="transactionCategory">Category</label>
+
+                    <input
+                        type="text"
+                        id="transactionCategory"
+                        placeholder="e.g. Food, Salary, Travel"
+                        maxlength="50"
+                        required
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="transactionDate">Date</label>
+
+                    <input
+                        type="date"
+                        id="transactionDate"
+                        required
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="transactionDescription">
+                        Description (Optional)
+                    </label>
+
+                    <textarea
+                        id="transactionDescription"
+                        placeholder="Add a short description..."
+                        rows="3"
+                        maxlength="500"
+                    ></textarea>
+
+                </div>
+
+                <div class="modal-actions">
+
+                    <button type="button"
+                        class="cancel-button"
+                        id="cancelModalBtn">
+
+                        Cancel
+
+                    </button>
+
+                    <button type="submit" class="primary-button">
+
+                        Save Transaction
+
+                    </button>
+
+                </div>
+
+            </form>
+
         </div>
 
-        <form id="transactionForm">
-
-            <div class="form-group">
-                <label for="transactionTitle">Transaction Title</label>
-                <input
-                    type="text"
-                    id="transactionTitle"
-                    placeholder="e.g. Monthly Salary"
-                    required
-                >
-            </div>
-
-            <div class="form-group">
-                <label for="transactionAmount">Amount (₹)</label>
-                <input
-                    type="number"
-                    id="transactionAmount"
-                    placeholder="Enter amount"
-                    min="0.01"
-                    step="0.01"
-                    required
-                >
-            </div>
-
-            <div class="form-group">
-                <label for="transactionType">Transaction Type</label>
-                <select id="transactionType" required>
-                    <option value="">Select type</option>
-                    <option value="income">Income</option>
-                    <option value="expense">Expense</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label for="transactionCategory">Category</label>
-                <input
-                    type="text"
-                    id="transactionCategory"
-                    placeholder="e.g. Food, Salary, Travel"
-                    required
-                >
-            </div>
-
-            <div class="form-group">
-                <label for="transactionDate">Date</label>
-                <input
-                    type="date"
-                    id="transactionDate"
-                    required
-                >
-            </div>
-
-            <div class="form-group">
-                <label for="transactionDescription">Description (Optional)</label>
-                <textarea
-                    id="transactionDescription"
-                    placeholder="Add a short description..."
-                    rows="3"
-                ></textarea>
-            </div>
-
-            <div class="modal-actions">
-                <button type="button" class="cancel-button" id="cancelModalBtn">
-                    Cancel
-                </button>
-
-                <button type="submit" class="primary-button">
-                    Save Transaction
-                </button>
-            </div>
-
-        </form>
-
     </div>
-
-</div>
 
 
 </body>

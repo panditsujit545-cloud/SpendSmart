@@ -1,3 +1,4 @@
+
 // ==========================================
 // AUTHENTICATION CHECK
 // ==========================================
@@ -8,9 +9,28 @@ const loggedInUser = JSON.parse(
     localStorage.getItem("spendsmart-user") || "null"
 );
 
-if (!authToken || !loggedInUser) {
-    window.location.href = "login.html";
+if (!authToken || !loggedInUser || !loggedInUser.id) {
+    window.location.replace("login.html");
+    throw new Error("Authentication required.");
 }
+
+// ==========================================
+// BACK-FORWARD CACHE SECURITY CHECK
+// ==========================================
+
+window.addEventListener("pageshow", (event) => {
+
+    const currentToken = localStorage.getItem("spendsmart-token");
+
+    const currentUser = JSON.parse(
+        localStorage.getItem("spendsmart-user") || "null"
+    );
+
+    if (!currentToken || !currentUser || !currentUser.id) {
+        window.location.replace("login.html");
+    }
+
+});
 
 // ==========================================
 // ACCOUNT-SPECIFIC STORAGE KEYS
@@ -29,6 +49,42 @@ const savedProfile = JSON.parse(
 // ========================================
 
 document.addEventListener("DOMContentLoaded", () => {
+
+    // ==========================================
+    // MOBILE SIDEBAR TOGGLE
+    // ==========================================
+
+    const sidebar = document.getElementById("sidebar");
+    const menuToggle = document.getElementById("menuToggle");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+    if (sidebar && menuToggle && sidebarOverlay) {
+
+        const closeSidebar = () => {
+            sidebar.classList.remove("open");
+            sidebarOverlay.classList.remove("active");
+            menuToggle.setAttribute("aria-expanded", "false");
+        };
+
+        menuToggle.addEventListener("click", () => {
+
+            const isOpen = sidebar.classList.toggle("open");
+
+            sidebarOverlay.classList.toggle("active", isOpen);
+
+            menuToggle.setAttribute(
+                "aria-expanded",
+                String(isOpen)
+            );
+        });
+
+        sidebarOverlay.addEventListener("click", closeSidebar);
+
+        sidebar.querySelectorAll(".nav-link").forEach(link => {
+            link.addEventListener("click", closeSidebar);
+        });
+    }
+
 
     // Profile elements
     const editProfileBtn = document.getElementById("editProfileBtn");
@@ -243,24 +299,28 @@ if (response.status === 401) {
 
     displayProfile();
 
+    
     // ========================================
-    // PROFILE PICTURE
+    // PROFILE PICTURE - BACKEND INTEGRATION
     // ========================================
 
-    // Load saved profile picture
-   const savedPicture = localStorage.getItem(
-    profilePictureKey
-);
+    const savedPicture = localStorage.getItem(profilePictureKey);
 
-    function displayProfilePicture(imageData) {
+    function displayProfilePicture(imageUrl) {
 
         if (!profileAvatarImage || !profileAvatarInitials) return;
 
-        if (imageData) {
+        if (imageUrl) {
 
-            profileAvatarImage.src = imageData;
+            profileAvatarImage.src = imageUrl;
             profileAvatarImage.hidden = false;
             profileAvatarInitials.hidden = true;
+
+            profileAvatarImage.onerror = () => {
+                profileAvatarImage.removeAttribute("src");
+                profileAvatarImage.hidden = true;
+                profileAvatarInitials.hidden = false;
+            };
 
         } else {
 
@@ -270,7 +330,161 @@ if (response.status === 401) {
         }
     }
 
-    displayProfilePicture(savedPicture);
+    // Handle expired authentication
+    function handleProfileAuthError() {
+
+        localStorage.removeItem("spendsmart-token");
+        localStorage.removeItem("spendsmart-user");
+
+        alert("Your session has expired. Please login again.");
+
+        window.location.href = "login.html";
+    }
+
+   
+    // Retrieve profile information and picture from backend
+    async function loadProfilePicture() {
+
+        try {
+
+            const response = await fetch("/api/auth/profile", {
+                headers: {
+                    Authorization: `Bearer ${authToken}`
+                }
+            });
+
+            if (response.status === 401) {
+                handleProfileAuthError();
+                return;
+            }
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || "Unable to load profile."
+                );
+            }
+
+            // Update profile information from MongoDB
+            const serverProfile = result.data;
+
+            profile.name = serverProfile.name || "";
+            profile.email = serverProfile.email || "";
+            profile.phone = serverProfile.phone || "";
+
+            // Update current browser storage
+            loggedInUser.name = profile.name;
+            loggedInUser.email = profile.email;
+
+            localStorage.setItem(
+                "spendsmart-user",
+                JSON.stringify(loggedInUser)
+            );
+
+            localStorage.setItem(
+                profileStorageKey,
+                JSON.stringify(profile)
+            );
+
+            // Refresh profile information on screen
+            displayProfile();
+
+            // Load profile picture from backend
+            const serverPicture = serverProfile.profilePicture;
+
+            if (serverPicture) {
+
+                displayProfilePicture(serverPicture);
+
+                // Remove old browser-only image
+                localStorage.removeItem(profilePictureKey);
+
+            } else if (savedPicture && savedPicture.startsWith("data:")) {
+
+                // Migrate old localStorage picture if necessary
+                await uploadPictureToBackend(savedPicture);
+
+            } else {
+
+                displayProfilePicture(null);
+            }
+
+        } catch (error) {
+
+            console.error("Profile Loading Error:", error);
+
+            // Keep existing local information as fallback
+            displayProfile();
+            displayProfilePicture(savedPicture);
+
+        }
+    }
+
+
+    // Upload image to backend
+    async function uploadPictureToBackend(imageFile) {
+
+        try {
+
+            let file = imageFile;
+
+            // Convert old Data URL into a File during migration
+            if (typeof imageFile === "string") {
+
+                const blob = await fetch(imageFile).then(res => res.blob());
+
+                file = new File(
+                    [blob],
+                    "profile-picture.jpg",
+                    { type: blob.type }
+                );
+            }
+
+            const formData = new FormData();
+
+            formData.append("profilePicture", file);
+
+            const response = await fetch("/api/auth/profile-picture", {
+                method: "PUT",
+                headers: {
+                    Authorization: `Bearer ${authToken}`
+                },
+                body: formData
+            });
+
+            if (response.status === 401) {
+                handleProfileAuthError();
+                return false;
+            }
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || "Profile picture upload failed."
+                );
+            }
+
+            displayProfilePicture(result.profilePicture);
+
+            // Remove browser-only storage after successful upload
+            localStorage.removeItem(profilePictureKey);
+
+            return true;
+
+        } catch (error) {
+
+            console.error("Profile Picture Upload Error:", error);
+
+            alert(error.message || "Unable to upload profile picture.");
+
+            return false;
+        }
+    }
+
+    // Load picture when the profile page opens
+    loadProfilePicture();
 
     // Open file selector
     if (uploadProfilePictureBtn && profilePictureInput) {
@@ -281,66 +495,49 @@ if (response.status === 401) {
 
     }
 
-    // Upload and save picture
+    // Select and upload profile picture
     if (profilePictureInput) {
 
-        profilePictureInput.addEventListener("change", () => {
+        profilePictureInput.addEventListener("change", async () => {
 
             const file = profilePictureInput.files[0];
 
             if (!file) return;
 
-            if (!file.type.startsWith("image/")) {
-                alert("Please select a valid image.");
+            const allowedImageTypes = [
+                "image/jpeg",
+                "image/png",
+                "image/webp"
+            ];
+
+            if (!allowedImageTypes.includes(file.type)) {
+
+                alert("Please select a JPG, PNG, or WebP image.");
+
                 profilePictureInput.value = "";
                 return;
             }
 
-            // Maximum image size: 1.5 MB
             if (file.size > 1.5 * 1024 * 1024) {
+
                 alert("Please select an image smaller than 1.5 MB.");
+
                 profilePictureInput.value = "";
                 return;
             }
 
-            const reader = new FileReader();
+            const uploadSuccess = await uploadPictureToBackend(file);
 
-            reader.onload = (event) => {
+            if (uploadSuccess) {
+                alert("Profile picture updated successfully!");
+            }
 
-                try {
-
-                    const imageData = event.target.result;
-
-                    localStorage.setItem(
-                    profilePictureKey,
-                    imageData
-                );
-
-                    displayProfilePicture(imageData);
-
-                    alert("Profile picture updated successfully!");
-
-                } catch (error) {
-
-                    alert("Unable to save the image. Please try a smaller picture.");
-
-                }
-
-                profilePictureInput.value = "";
-            };
-
-            reader.onerror = () => {
-
-                alert("Unable to read the selected image.");
-                profilePictureInput.value = "";
-
-            };
-
-            reader.readAsDataURL(file);
+            profilePictureInput.value = "";
 
         });
 
     }
+
 
     // ========================================
     // EDIT PROFILE MODAL
@@ -397,10 +594,11 @@ if (response.status === 401) {
 
     });
 
-    // Save profile information
+ 
+    // Save profile information to backend
     if (editProfileForm) {
 
-        editProfileForm.addEventListener("submit", (event) => {
+        editProfileForm.addEventListener("submit", async (event) => {
 
             event.preventDefault();
 
@@ -413,30 +611,87 @@ if (response.status === 401) {
                 return;
             }
 
-            profile.name = name;
-            profile.email = email;
-            profile.phone = phone;
-
-           localStorage.setItem(
-            profileStorageKey,
-            JSON.stringify(profile)
-        );
-            loggedInUser.name = profile.name;
-            loggedInUser.email = profile.email;
-
-            localStorage.setItem(
-                "spendsmart-user",
-                JSON.stringify(loggedInUser)
+            const submitButton = editProfileForm.querySelector(
+                "button[type='submit']"
             );
 
-            displayProfile();
-            closeProfileModal();
+            try {
 
-            alert("Profile updated successfully!");
+                if (submitButton) {
+                    submitButton.disabled = true;
+                    submitButton.textContent = "Saving...";
+                }
+
+                const response = await fetch("/api/auth/profile", {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({
+                        name,
+                        email,
+                        phone
+                    })
+                });
+
+                if (response.status === 401) {
+                    handleProfileAuthError();
+                    return;
+                }
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(
+                        result.message || "Profile update failed."
+                    );
+                }
+
+                // Update profile using backend response
+                profile.name = result.data.name;
+                profile.email = result.data.email;
+                profile.phone = result.data.phone || "";
+
+                // Update current browser storage
+                loggedInUser.name = profile.name;
+                loggedInUser.email = profile.email;
+
+                localStorage.setItem(
+                    "spendsmart-user",
+                    JSON.stringify(loggedInUser)
+                );
+
+                localStorage.setItem(
+                    profileStorageKey,
+                    JSON.stringify(profile)
+                );
+
+                displayProfile();
+
+                closeProfileModal();
+
+                alert("Profile updated successfully!");
+
+            } catch (error) {
+
+                console.error("Profile Update Error:", error);
+
+                alert(error.message || "Unable to update profile.");
+
+            } finally {
+
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    submitButton.textContent = "Save Changes";
+                }
+
+            }
 
         });
 
     }
+
 
     // ========================================
     // THEME BUTTON

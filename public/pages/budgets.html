@@ -185,42 +185,53 @@
 
                 </section>
 
-                <!-- BUDGET LIST -->
-                <section class="content-card">
+                
+<!-- BUDGET LIST -->
 
-                    <div class="section-header">
-                        <div>
-                            <h3>Your Category Budgets</h3>
-                            <p>Track your spending category by category.</p>
-                        </div>
+<section class="content-card">
 
-                        <select id="budgetMonth">
-                            <option value="1">January</option>
-                            <option value="2">February</option>
-                            <option value="3">March</option>
-                            <option value="4">April</option>
-                            <option value="5">May</option>
-                            <option value="6">June</option>
-                            <option value="7">July</option>
-                            <option value="8">August</option>
-                            <option value="9">September</option>
-                            <option value="10">October</option>
-                            <option value="11">November</option>
-                            <option value="12">December</option>
-                        </select>
-                        <label for="budgetYearFilter">Year</label>
+    <div class="section-header">
+        <div>
+            <h3>Your Category Budgets</h3>
+            <p>Track your spending category by category.</p>
+        </div>
 
-                        <select id="budgetYearFilter">
-                            <option value="2026">2026</option>
-                            <option value="2027">2027</option>
-                        </select>
-                    </div>
+        <div class="budget-filters">
 
-                    <div id="budgetList">
-                        <p class="empty-state">No budgets found. Add your first budget!</p>
-                    </div>
+            <select id="budgetMonth">
+                <option value="1">January</option>
+                <option value="2">February</option>
+                <option value="3">March</option>
+                <option value="4">April</option>
+                <option value="5">May</option>
+                <option value="6">June</option>
+                <option value="7">July</option>
+                <option value="8">August</option>
+                <option value="9">September</option>
+                <option value="10">October</option>
+                <option value="11">November</option>
+                <option value="12">December</option>
+            </select>
 
-                </section>
+            <label for="budgetYearFilter">Year</label>
+
+            <select id="budgetYearFilter">
+                <option value="2026">2026</option>
+                <option value="2027">2027</option>
+            </select>
+
+        </div>
+    </div>
+
+    <!-- Budget cards will appear here -->
+    <div id="budgetList">
+        <p class="empty-state">
+            No budgets found. Add your first budget!
+        </p>
+    </div>
+
+</section>
+
 
                 <!-- FOOTER -->
                 <footer class="footer">

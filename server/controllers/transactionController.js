@@ -68,6 +68,12 @@ const updateTransaction = async (req, res) => {
                 updates[field] = req.body[field];
             }
         });
+        if (Object.keys(updates).length === 0) {
+    return res.status(400).json({
+        success: false,
+        message: "Please provide at least one field to update."
+    });
+}
 
         const transaction = await Transaction.findOneAndUpdate(
             {

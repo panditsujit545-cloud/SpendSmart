@@ -1,3 +1,9 @@
+
+// ==========================================
+// SpendSmart - Authentication JavaScript
+// ==========================================
+
+
 // ==========================================
 // REDIRECT ALREADY LOGGED-IN USERS
 // ==========================================
@@ -16,10 +22,10 @@ if (currentToken && isAuthPage) {
             Authorization: `Bearer ${currentToken}`
         }
     })
-    .then(async (response) => {
+    .then((response) => {
 
         if (response.ok) {
-            window.location.href = "../index.html";
+            window.location.replace("../index.html");
         } else {
             localStorage.removeItem("spendsmart-token");
             localStorage.removeItem("spendsmart-user");
@@ -30,6 +36,8 @@ if (currentToken && isAuthPage) {
         console.error("Token verification failed:", error);
     });
 }
+
+
 // ==========================================
 // LOGIN
 // ==========================================
@@ -37,16 +45,28 @@ if (currentToken && isAuthPage) {
 const loginForm = document.getElementById("loginForm");
 
 if (loginForm) {
+
     loginForm.addEventListener("submit", async (event) => {
+
         event.preventDefault();
+
+        if (loginForm.dataset.submitting === "true") {
+            return;
+        }
+
+        loginForm.dataset.submitting = "true";
 
         const email = document.getElementById("email").value.trim();
         const password = document.getElementById("password").value;
 
         const authMessage = document.getElementById("authMessage");
-        const loginButton = loginForm.querySelector("button[type='submit']");
+
+        const loginButton = loginForm.querySelector(
+            "button[type='submit']"
+        );
 
         try {
+
             loginButton.disabled = true;
             loginButton.textContent = "Logging in...";
 
@@ -65,22 +85,34 @@ if (loginForm) {
             }
 
             localStorage.setItem("spendsmart-token", data.token);
-            localStorage.setItem("spendsmart-user", JSON.stringify(data.user));
+            localStorage.setItem(
+                "spendsmart-user",
+                JSON.stringify(data.user)
+            );
 
             authMessage.style.color = "green";
-            authMessage.textContent = "Login successful! Redirecting...";
+            authMessage.textContent =
+                "Login successful! Redirecting...";
 
-            window.location.href = "../index.html";
+            window.location.replace("../index.html");
 
         } catch (error) {
+
             authMessage.style.color = "red";
-            authMessage.textContent = error.message;
+            authMessage.textContent =
+                error.message || "Unable to connect to the server.";
 
         } finally {
+
+            loginForm.dataset.submitting = "false";
+
             loginButton.disabled = false;
             loginButton.textContent = "Login";
+
         }
+
     });
+
 }
 
 
@@ -91,17 +123,29 @@ if (loginForm) {
 const registerForm = document.getElementById("registerForm");
 
 if (registerForm) {
+
     registerForm.addEventListener("submit", async (event) => {
+
         event.preventDefault();
+
+        if (registerForm.dataset.submitting === "true") {
+            return;
+        }
+
+        registerForm.dataset.submitting = "true";
 
         const name = document.getElementById("name").value.trim();
         const email = document.getElementById("email").value.trim();
         const password = document.getElementById("password").value;
 
         const authMessage = document.getElementById("authMessage");
-        const registerButton = registerForm.querySelector("button[type='submit']");
+
+        const registerButton = registerForm.querySelector(
+            "button[type='submit']"
+        );
 
         try {
+
             registerButton.disabled = true;
             registerButton.textContent = "Creating account...";
 
@@ -120,32 +164,42 @@ if (registerForm) {
             }
 
             authMessage.style.color = "green";
-            authMessage.textContent = "Account created successfully! Redirecting to login...";
+            authMessage.textContent =
+                "Account created successfully! Redirecting to login...";
 
             registerForm.reset();
 
             setTimeout(() => {
-                window.location.href = "login.html";
+                window.location.replace("login.html");
             }, 1500);
 
         } catch (error) {
+
             authMessage.style.color = "red";
-            authMessage.textContent = error.message;
+            authMessage.textContent =
+                error.message || "Unable to connect to the server.";
 
         } finally {
+
+            registerForm.dataset.submitting = "false";
+
             registerButton.disabled = false;
             registerButton.textContent = "Create Account";
-        }
-    });
-}
 
+        }
+
+    });
+
+}
 
 
 // ==========================================
 // FORGOT PASSWORD
 // ==========================================
 
-const forgotPasswordForm = document.getElementById("forgotPasswordForm");
+const forgotPasswordForm = document.getElementById(
+    "forgotPasswordForm"
+);
 
 if (forgotPasswordForm) {
 
@@ -153,9 +207,17 @@ if (forgotPasswordForm) {
 
         event.preventDefault();
 
+        if (forgotPasswordForm.dataset.submitting === "true") {
+            return;
+        }
+
+        forgotPasswordForm.dataset.submitting = "true";
+
         const email = document.getElementById("email").value.trim();
 
-        const message = document.getElementById("forgotPasswordMessage");
+        const message = document.getElementById(
+            "forgotPasswordMessage"
+        );
 
         const submitButton = forgotPasswordForm.querySelector(
             "button[type='submit']"
@@ -170,11 +232,9 @@ if (forgotPasswordForm) {
 
             const response = await fetch("/api/auth/forgot-password", {
                 method: "POST",
-
                 headers: {
                     "Content-Type": "application/json"
                 },
-
                 body: JSON.stringify({ email })
             });
 
@@ -192,11 +252,15 @@ if (forgotPasswordForm) {
         } catch (error) {
 
             message.style.color = "red";
-            message.textContent = error.message;
+            message.textContent =
+                error.message || "Unable to connect to the server.";
 
         } finally {
 
+            forgotPasswordForm.dataset.submitting = "false";
+
             submitButton.disabled = false;
+
             submitButton.innerHTML = `
                 <span>Send Reset Link</span>
                 <i data-lucide="arrow-right"></i>
@@ -217,7 +281,9 @@ if (forgotPasswordForm) {
 // RESET PASSWORD
 // ==========================================
 
-const resetPasswordForm = document.getElementById("resetPasswordForm");
+const resetPasswordForm = document.getElementById(
+    "resetPasswordForm"
+);
 
 if (resetPasswordForm) {
 
@@ -225,40 +291,55 @@ if (resetPasswordForm) {
 
         event.preventDefault();
 
-        const newPassword = document.getElementById("newPassword").value;
+        if (resetPasswordForm.dataset.submitting === "true") {
+            return;
+        }
 
-        const confirmPassword = document.getElementById("confirmPassword").value;
+        resetPasswordForm.dataset.submitting = "true";
 
-        const message = document.getElementById("resetPasswordMessage");
+        const newPassword = document.getElementById(
+            "newPassword"
+        ).value;
+
+        const confirmPassword = document.getElementById(
+            "confirmPassword"
+        ).value;
+
+        const message = document.getElementById(
+            "resetPasswordMessage"
+        );
 
         const submitButton = resetPasswordForm.querySelector(
             "button[type='submit']"
         );
 
-        // Get reset token from URL
-        const urlParams = new URLSearchParams(window.location.search);
-
-        const token = urlParams.get("token");
-
-        if (!token) {
-            message.style.color = "red";
-            message.textContent = "Invalid reset link. Please request a new one.";
-            return;
-        }
-
-        if (newPassword !== confirmPassword) {
-            message.style.color = "red";
-            message.textContent = "Passwords do not match.";
-            return;
-        }
-
-        if (newPassword.length < 6) {
-            message.style.color = "red";
-            message.textContent = "Password must be at least 6 characters.";
-            return;
-        }
-
         try {
+
+            // Get reset token from URL
+
+            const urlParams = new URLSearchParams(
+                window.location.search
+            );
+
+            const token = urlParams.get("token");
+
+            if (!token) {
+                throw new Error(
+                    "Invalid reset link. Please request a new one."
+                );
+            }
+
+            // Validate passwords
+
+            if (newPassword !== confirmPassword) {
+                throw new Error("Passwords do not match.");
+            }
+
+            if (newPassword.length < 6) {
+                throw new Error(
+                    "Password must be at least 6 characters."
+                );
+            }
 
             submitButton.disabled = true;
             submitButton.textContent = "Resetting...";
@@ -266,25 +347,23 @@ if (resetPasswordForm) {
             message.textContent = "";
 
             const response = await fetch("/api/auth/reset-password", {
-
                 method: "POST",
-
                 headers: {
                     "Content-Type": "application/json"
                 },
-
                 body: JSON.stringify({
                     token,
                     newPassword,
                     confirmPassword
                 })
-
             });
 
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.message || "Password reset failed.");
+                throw new Error(
+                    data.message || "Password reset failed."
+                );
             }
 
             message.style.color = "green";
@@ -293,18 +372,23 @@ if (resetPasswordForm) {
             resetPasswordForm.reset();
 
             // Redirect to login after success
+
             setTimeout(() => {
-                window.location.href = "login.html";
+                window.location.replace("login.html");
             }, 2000);
 
         } catch (error) {
 
             message.style.color = "red";
-            message.textContent = error.message;
+            message.textContent =
+                error.message || "Unable to connect to the server.";
 
         } finally {
 
+            resetPasswordForm.dataset.submitting = "false";
+
             submitButton.disabled = false;
+
             submitButton.innerHTML = `
                 <span>Reset Password</span>
                 <i data-lucide="arrow-right"></i>

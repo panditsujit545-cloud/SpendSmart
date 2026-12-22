@@ -6,6 +6,7 @@ const authToken = localStorage.getItem("spendsmart-token");
 
 if (!authToken) {
     window.location.href = "login.html";
+    throw new Error("Authentication required.");
 }
 // Helper for protected API requests
 const authFetch = async (url, options = {}) => {

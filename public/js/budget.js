@@ -7,6 +7,7 @@ const authToken = localStorage.getItem("spendsmart-token");
 
 if (!authToken) {
     window.location.href = "login.html";
+    throw new Error("Authentication required.");
 }
 
 // Helper for protected API requests
@@ -293,7 +294,7 @@ filteredBudgets.forEach((budget) => {
             return transaction.type === "expense" &&
                 transaction.category.toLowerCase() === budget.category.toLowerCase() &&
                 transactionDate.getMonth() + 1 === selectedMonth &&
-                transactionDate.getFullYear() === currentYear;
+                transactionDate.getFullYear() === selectedYear;
         })
         .reduce((total, transaction) => total + transaction.amount, 0);
 

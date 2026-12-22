@@ -132,160 +132,180 @@
 
         <!-- PROFILE CONTENT WILL BE ADDED HERE -->
 
+
+
 <!-- PROFILE CONTENT -->
-<section class="profile-content">
+<section class="dashboard-content">
 
-    <!-- PROFILE OVERVIEW -->
-    <div class="content-card profile-overview">
+    <div class="profile-content">
 
-        <div class="profile-cover"></div>
+        <!-- PROFILE OVERVIEW -->
+        <div class="content-card profile-overview">
 
-        <div class="profile-main">
+            <div class="profile-cover"></div>
 
-            
-<div class="profile-avatar" id="profileAvatar">
-    <span id="profileAvatarInitials">SP</span>
+            <div class="profile-main">
 
-    <img
-        id="profileAvatarImage"
-        src=""
-        alt="Profile picture"
-        hidden
-    >
+                <div class="profile-avatar" id="profileAvatar">
+                    <span id="profileAvatarInitials">SP</span>
 
-    <button
-        type="button"
-        class="profile-photo-edit"
-        id="uploadProfilePictureBtn"
-        aria-label="Change profile picture"
-        title="Change profile picture"
-    >
-        <i data-lucide="camera"></i>
-    </button>
-</div>
+                    <img
+                        id="profileAvatarImage"
+                        src=""
+                        alt="Profile picture"
+                        hidden
+                    >
 
-<input type="file" id="profilePictureInput" accept="image/*" hidden>
+                    <button
+                        type="button"
+                        class="profile-photo-edit"
+                        id="uploadProfilePictureBtn"
+                        aria-label="Change profile picture"
+                        title="Change profile picture"
+                    >
+                        <i data-lucide="camera"></i>
+                    </button>
+                </div>
 
-            <div class="profile-info">
-                <h2>SpendSmart User</h2>
-                <p>Personal Account</p>
+                <input
+                    type="file"
+                    id="profilePictureInput"
+                    accept="image/*"
+                    hidden
+                >
 
-                <span class="profile-status">
-                    <span class="status-dot"></span>
-                    Active Account
-                </span>
+                <div class="profile-info">
+                    <h2>SpendSmart User</h2>
+                    <p>Personal Account</p>
+
+                    <span class="profile-status">
+                        <span class="status-dot"></span>
+                        Active Account
+                    </span>
+                </div>
+
+                <button
+                    class="primary-button"
+                    id="editProfileBtn"
+                    type="button"
+                >
+                    <i data-lucide="user-pen"></i>
+                    Edit Profile
+                </button>
+
             </div>
-
-            <button class="primary-button" id="editProfileBtn" type="button">
-                <i data-lucide="user-pen"></i>
-                Edit Profile
-            </button>
-
         </div>
 
-    </div>
+        <!-- PERSONAL INFORMATION -->
+        <section class="content-card personal-info-card">
 
-</section>
-
-<!-- PERSONAL INFORMATION -->
-<section class="content-card personal-info-card">
-
-    <div class="section-header">
-        <div>
-            <h3>Personal Information</h3>
-            <p>Your personal account details.</p>
-        </div>
-    </div>
-
-    <div class="profile-details-grid">
-
-        <div class="profile-detail">
-            <span>Full Name</span>
-            <h4 id="profileName">Not set</h4>
-        </div>
-
-        <div class="profile-detail">
-            <span>Email Address</span>
-            <h4 id="profileEmail">Not set</h4>
-        </div>
-
-        <div class="profile-detail">
-            <span>Phone Number</span>
-            <h4 id="profilePhone">Not set</h4>
-        </div>
-
-        <div class="profile-detail">
-            <span>Account Type</span>
-            <h4>Personal Account</h4>
-        </div>
-
-        <div class="profile-detail">
-            <span>Member Since</span>
-            <h4 id="memberSince">December 2026</h4>
-        </div>
-
-    </div>
-
-</section>
-
-<!-- PROFILE SETTINGS -->
-<section class="content-card profile-settings-card">
-
-    <div class="section-header">
-        <div>
-            <h3>Account Settings</h3>
-            <p>Manage your account preferences.</p>
-        </div>
-    </div>
-
-    <div class="settings-list">
-
-        <div class="setting-item">
-            <div class="setting-info">
-                <i data-lucide="lock"></i>
+            <div class="section-header">
                 <div>
-                    <h4>Password & Security</h4>
-                    <p>Manage your account password.</p>
+                    <h3>Personal Information</h3>
+                    <p>Your personal account details.</p>
                 </div>
             </div>
 
-             <button
-                class="secondary-button"
-                id="changePasswordBtn"
-                type="button"
-            >
-                Change Password
-            </button>
-        </div>
+            <div class="profile-details-grid">
 
-        <div class="setting-item">
-            <div class="setting-info">
-                <i data-lucide="palette"></i>
+                <div class="profile-detail">
+                    <span>Full Name</span>
+                    <h4 id="profileName">Not set</h4>
+                </div>
+
+                <div class="profile-detail">
+                    <span>Email Address</span>
+                    <h4 id="profileEmail">Not set</h4>
+                </div>
+
+                <div class="profile-detail">
+                    <span>Phone Number</span>
+                    <h4 id="profilePhone">Not set</h4>
+                </div>
+
+                <div class="profile-detail">
+                    <span>Account Type</span>
+                    <h4>Personal Account</h4>
+                </div>
+
+                <div class="profile-detail">
+                    <span>Member Since</span>
+                    <h4 id="memberSince">December 2026</h4>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- PROFILE SETTINGS -->
+        <section class="content-card profile-settings-card">
+
+            <div class="section-header">
                 <div>
-                    <h4>Appearance</h4>
-                    <p>Choose your preferred website theme.</p>
+                    <h3>Account Settings</h3>
+                    <p>Manage your account preferences.</p>
                 </div>
             </div>
 
-            <button class="secondary-button" id="profileThemeBtn" type="button">
-                Change Theme
-            </button>
-        </div>
+            <div class="settings-list">
+
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <i data-lucide="lock"></i>
+                        <div>
+                            <h4>Password & Security</h4>
+                            <p>Manage your account password.</p>
+                        </div>
+                    </div>
+
+                    <button
+                        class="secondary-button"
+                        id="changePasswordBtn"
+                        type="button"
+                    >
+                        Change Password
+                    </button>
+                </div>
+
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <i data-lucide="palette"></i>
+                        <div>
+                            <h4>Appearance</h4>
+                            <p>Choose your preferred website theme.</p>
+                        </div>
+                    </div>
+
+                    <button
+                        class="secondary-button"
+                        id="profileThemeBtn"
+                        type="button"
+                    >
+                        Change Theme
+                    </button>
+                </div>
+
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <i data-lucide="log-out"></i>
+                        <div>
+                            <h4>Logout</h4>
+                            <p>Sign out of your SpendSmart account.</p>
+                        </div>
+                    </div>
+
+                    <button
+                        class="secondary-button"
+                        id="logoutBtn"
+                        type="button"
+                    >
+                        Logout
+                    </button>
+                </div>
+
+            </div>
+        </section>
 
     </div>
-    <div class="setting-item">
-    <div class="setting-info">
-        <i data-lucide="log-out"></i>
-        <div>
-            <h4>Logout</h4>
-            <p>Sign out of your SpendSmart account.</p>
-        </div>
-    </div>
-
-    <button class="secondary-button" id="logoutBtn" type="button">
-        Logout
-    </button>
-</div>
 
 </section>
 

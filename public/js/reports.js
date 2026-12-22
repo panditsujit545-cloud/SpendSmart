@@ -6,6 +6,7 @@ const authToken = localStorage.getItem("spendsmart-token");
 
 if (!authToken) {
     window.location.href = "login.html";
+     throw new Error("Authentication required.");
 }
 
 // Helper for protected API requests
@@ -453,7 +454,7 @@ const exportPdfBtn = document.getElementById("exportPdfBtn");
 if (exportPdfBtn) {
     exportPdfBtn.addEventListener("click", async () => {
         try {
-            const response = await fetch("/api/transactions");
+            const response = await authFetch("/api/transactions");
 
             if (!response.ok) {
                 throw new Error("Failed to fetch transactions");

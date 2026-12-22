@@ -18,7 +18,8 @@ const budgetSchema = new mongoose.Schema(
         limit: {
             type: Number,
             required: true,
-            min: 0
+            min: 0.01,
+            max: 1000000000
         },
 
         month: {
@@ -30,7 +31,13 @@ const budgetSchema = new mongoose.Schema(
 
         year: {
             type: Number,
-            required: true
+            required: true,
+            min: 2000,
+            max: 2100,
+            validate: {
+                validator: Number.isInteger,
+                message: "Year must be a whole number."
+            }
         }
     },
     {
@@ -38,4 +45,8 @@ const budgetSchema = new mongoose.Schema(
     }
 );
 
+budgetSchema.index(
+    { user: 1, category: 1, month: 1, year: 1 },
+    { unique: true }
+);
 module.exports = mongoose.model("Budget", budgetSchema);

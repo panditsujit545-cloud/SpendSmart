@@ -13,6 +13,7 @@ const authToken = localStorage.getItem("spendsmart-token");
 // Redirect users who are not logged in
 if (!authToken) {
     window.location.href = "pages/login.html";
+    throw new Error("Authentication required.");
 }
 
 // Helper function for protected API requests
@@ -42,20 +43,175 @@ const authFetch = async (url, options = {}) => {
     return response;
 };
 
-// 1. Display Current Date
+
+// ==========================================
+// DASHBOARD PROFILE AVATAR
+// ==========================================
+
+const dashboardUser = JSON.parse(
+    localStorage.getItem("spendsmart-user") || "null"
+);
+
+const dashboardProfileKey =
+    `spendsmart-profile-${dashboardUser?.id}`;
+
+const dashboardSavedProfile = JSON.parse(
+    localStorage.getItem(dashboardProfileKey) || "{}"
+);
+
+const dashboardAvatarInitial = document.getElementById(
+    "dashboardAvatarInitial"
+);
+
+const dashboardAvatarImage = document.getElementById(
+    "dashboardAvatarImage"
+);
+
+const dashboardProfileAvatar = document.getElementById(
+    "dashboardProfileAvatar"
+);
+
+let dashboardName =
+    dashboardUser?.name ||
+    dashboardSavedProfile.name ||
+    "";
+
+// Display initial immediately.
+function updateDashboardAvatar(name, picture) {
+
+    dashboardName = name || "SpendSmart User";
+
+    if (dashboardAvatarInitial) {
+        dashboardAvatarInitial.textContent =
+            dashboardName.trim().charAt(0).toUpperCase() || "S";
+    }
+
+    if (dashboardProfileAvatar) {
+        dashboardProfileAvatar.title = dashboardName;
+
+        dashboardProfileAvatar.setAttribute(
+            "aria-label",
+            `Go to ${dashboardName}'s profile`
+        );
+    }
+
+    if (dashboardAvatarImage && dashboardAvatarInitial) {
+
+        if (picture) {
+
+            dashboardAvatarImage.onload = () => {
+                dashboardAvatarImage.hidden = false;
+                dashboardAvatarInitial.hidden = true;
+            };
+
+            dashboardAvatarImage.onerror = () => {
+                dashboardAvatarImage.removeAttribute("src");
+                dashboardAvatarImage.hidden = true;
+                dashboardAvatarInitial.hidden = false;
+            };
+
+            dashboardAvatarImage.src = picture;
+
+        } else {
+
+            dashboardAvatarImage.removeAttribute("src");
+            dashboardAvatarImage.hidden = true;
+            dashboardAvatarInitial.hidden = false;
+
+        }
+    }
+}
+
+updateDashboardAvatar(dashboardName, null);
+
+// Retrieve latest profile information from backend.
+async function loadDashboardProfile() {
+
+    try {
+
+        const response = await fetch("/api/auth/profile", {
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem("spendsmart-token")}`
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error("Unable to load dashboard profile.");
+        }
+
+        const result = await response.json();
+
+        if (!result.success || !result.data) {
+            throw new Error("Invalid profile response.");
+        }
+
+        const serverProfile = result.data;
+
+        // Update name and email in browser storage.
+        if (dashboardUser) {
+
+            dashboardUser.name = serverProfile.name;
+            dashboardUser.email = serverProfile.email;
+
+            localStorage.setItem(
+                "spendsmart-user",
+                JSON.stringify(dashboardUser)
+            );
+        }
+
+        // Update saved profile information.
+        const updatedProfile = {
+            ...dashboardSavedProfile,
+            name: serverProfile.name,
+            email: serverProfile.email,
+            phone: serverProfile.phone || ""
+        };
+
+        localStorage.setItem(
+            dashboardProfileKey,
+            JSON.stringify(updatedProfile)
+        );
+
+        // Update dashboard name, initial and picture.
+        updateDashboardAvatar(
+            serverProfile.name,
+            serverProfile.profilePicture
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Dashboard Profile Loading Error:",
+            error
+        );
+
+    }
+}
+
+loadDashboardProfile();
+
+// ==========================================
+// CURRENT DATE
+// ==========================================
+
 const currentDate = document.getElementById("currentDate");
 
 if (currentDate) {
+
     currentDate.textContent = new Date().toLocaleDateString("en-IN", {
         weekday: "long",
         day: "numeric",
         month: "long",
         year: "numeric"
     });
+
 }
 
 
-// 2. Mobile Sidebar Toggle
+// ==========================================
+// 2. MOBILE SIDEBAR TOGGLE
+// ==========================================
+
 const sidebar = document.getElementById("sidebar");
 const menuToggle = document.getElementById("menuToggle");
 const sidebarOverlay = document.getElementById("sidebarOverlay");
@@ -80,122 +236,190 @@ if (sidebar && menuToggle && sidebarOverlay) {
     });
 }
 
-// Restore saved theme
+
+// ==========================================
+// 3. RESTORE SAVED THEME
+// ==========================================
+
 if (localStorage.getItem("spendsmart-theme") === "dark") {
     document.body.classList.add("dark-mode");
 
-    if (themeToggle) {
-        themeToggle.innerHTML = '<i data-lucide="sun"></i> Light Mode';
+    const savedThemeToggle = document.getElementById("themeToggle");
+
+    if (savedThemeToggle) {
+        savedThemeToggle.innerHTML = '<i data-lucide="sun"></i> Light Mode';
     }
 }
 
 
-// 4. Financial Activity Chart
+// ==========================================
+// 4. DASHBOARD CHARTS
+// ==========================================
+
 const expenseChartCanvas = document.getElementById("expenseChart");
+const categoryChartCanvas = document.getElementById("categoryChart");
+
+const categoryLegend = document.getElementById("categoryLegend");
+const chartPeriod = document.getElementById("chartPeriod");
+
+const categoryColors = [
+    "#6C63FF",
+    "#36BFA6",
+    "#F4B860",
+    "#FF8A80",
+    "#A78BFA",
+    "#60A5FA",
+    "#F472B6",
+    "#A3E635",
+    "#FB923C",
+    "#2DD4BF"
+];
+
+let expenseChart = null;
+let categoryChart = null;
+
+
+// ==========================================
+// FINANCIAL ACTIVITY CHART
+// ==========================================
 
 if (expenseChartCanvas && window.Chart) {
-    new Chart(expenseChartCanvas, {
+
+    expenseChart = new Chart(expenseChartCanvas, {
         type: "line",
+
         data: {
-            labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+            labels: [],
+
             datasets: [
                 {
                     label: "Income",
-                    data: [25000, 30000, 28000, 35000, 32000, 40000],
-                    // Income
+                    data: [],
+
                     borderColor: "#36BFA6",
                     backgroundColor: "rgba(54, 191, 166, 0.12)",
+
                     tension: 0.4,
                     fill: true,
+
                     borderWidth: 3,
                     pointRadius: 3,
-                    pointHoverRadius: 6,
+                    pointHoverRadius: 6
                 },
+
                 {
                     label: "Expenses",
-                    data: [12000, 15000, 18000, 14000, 20000, 17000],
+                    data: [],
+
                     borderColor: "#FF8A80",
                     backgroundColor: "rgba(255, 138, 128, 0.12)",
+
                     tension: 0.4,
                     fill: true,
+
                     borderWidth: 3,
                     pointRadius: 3,
-                    pointHoverRadius: 6,
+                    pointHoverRadius: 6
                 }
             ]
         },
+
         options: {
             responsive: true,
             maintainAspectRatio: false,
+
             animation: {
-                    duration: 1000,
-                    easing: "easeInOutQuart"
-                },
-           plugins: {
+                duration: 700,
+                easing: "easeInOutQuart"
+            },
+
+            plugins: {
+
                 legend: {
                     position: "top",
+
                     labels: {
                         font: {
                             family: "Inter",
                             size: 12,
                             weight: "600"
                         },
+
                         usePointStyle: true,
                         boxWidth: 8,
+
                         color: document.body.classList.contains("dark-mode")
-                        ? "#C0BAD4"
-                        : "#716D85",
+                            ? "#C0BAD4"
+                            : "#716D85"
                     }
                 },
-                 tooltip: {
+
+                tooltip: {
                     backgroundColor: document.body.classList.contains("dark-mode")
                         ? "#1E293B"
                         : "#FFFFFF",
+
                     titleColor: document.body.classList.contains("dark-mode")
                         ? "#F8FAFC"
                         : "#252044",
+
                     bodyColor: document.body.classList.contains("dark-mode")
                         ? "#C0BAD4"
                         : "#716D85",
+
                     borderColor: document.body.classList.contains("dark-mode")
                         ? "#334155"
                         : "#E2E8F0",
+
                     borderWidth: 1,
                     padding: 12,
                     displayColors: true
-                },
+                }
             },
+
             scales: {
+
                 y: {
                     beginAtZero: true,
+
                     ticks: {
                         color: document.body.classList.contains("dark-mode")
                             ? "#C0BAD4"
                             : "#716D85",
+
                         font: {
                             family: "Inter",
                             size: 11,
                             weight: "500"
                         },
-                        callback: (value) => "₹" + value.toLocaleString("en-IN")
+
+                        callback: value =>
+                            "₹" + value.toLocaleString("en-IN")
                     },
+
                     grid: {
                         color: document.body.classList.contains("dark-mode")
                             ? "rgba(192, 186, 212, 0.07)"
                             : "rgba(113, 109, 133, 0.08)",
+
                         drawBorder: false,
                         tickLength: 0
                     }
                 },
+
                 x: {
                     ticks: {
                         color: "#918AA8",
+
                         font: {
                             family: "Inter",
                             size: 11,
                             weight: "500"
-                        }
+                        },
+
+                        maxTicksLimit: 10
                     },
+
                     grid: {
                         display: false
                     }
@@ -206,87 +430,249 @@ if (expenseChartCanvas && window.Chart) {
 }
 
 
-// 5. Category Expense Chart
-const categoryChartCanvas = document.getElementById("categoryChart");
+// ==========================================
+// EXPENSE CATEGORIES CHART
+// ==========================================
 
 if (categoryChartCanvas && window.Chart) {
-    new Chart(categoryChartCanvas, {
+
+    categoryChart = new Chart(categoryChartCanvas, {
         type: "doughnut",
+
         data: {
-            labels: ["Food", "Travel", "Shopping", "Bills", "Others"],
+            labels: [],
+
             datasets: [{
-                data: [4500, 2500, 3000, 2000, 1500],
-               backgroundColor: [
-                    "#6C63FF",
-                    "#36BFA6",
-                    "#F4B860",
-                    "#FF8A80",
-                    "#A78BFA"
-                ],
+                data: [],
+                backgroundColor: [],
+
                 borderWidth: 0,
                 hoverOffset: 8,
                 spacing: 3,
                 borderRadius: 6
             }]
         },
+
         options: {
             responsive: true,
             maintainAspectRatio: false,
+
             plugins: {
                 legend: {
                     display: false
                 }
             },
+
             cutout: "75%",
             radius: "92%",
-             elements: {
+
+            elements: {
                 arc: {
                     borderWidth: 2,
+
                     borderColor: document.body.classList.contains("dark-mode")
                         ? "#151F32"
                         : "#FFFFFF",
+
                     hoverOffset: 10
                 }
-            },
+            }
         }
     });
 }
 
 
-// 6. Category Legend
-const categoryLegend = document.getElementById("categoryLegend");
+// ==========================================
+// 5. FORMAT CURRENCY
+// ==========================================
 
-if (categoryLegend) {
-            const categories = [
-                { name: "Food", amount: 4500, color: "#6C63FF" },
-                { name: "Travel", amount: 2500, color: "#36BFA6" },
-                { name: "Shopping", amount: 3000, color: "#F4B860" },
-                { name: "Bills", amount: 2000, color: "#FF8A80" },
-                { name: "Others", amount: 1500, color: "#A78BFA" }
-            ];
-    categoryLegend.innerHTML = categories.map(category => `
-        <div class="legend-item">
-            <span class="legend-color" style="background:${category.color}"></span>
-            <span>${category.name}</span>
-            <strong>₹${category.amount.toLocaleString("en-IN")}</strong>
-        </div>
-    `).join("");
-}
+const formatCurrency = (amount) => {
+
+    return new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+        maximumFractionDigits: 0
+    }).format(Number(amount) || 0);
+};
 
 
-// 7. Initialize Lucide Icons
+// ==========================================
+// 6. PREVENT HTML INJECTION
+// ==========================================
+
+const escapeHTML = (value) => {
+
+    return String(value).replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+};
+
+
+// ==========================================
+// 7. UPDATE DASHBOARD CHARTS
+// ==========================================
+
+// Convert a date to YYYY-MM-DD using UTC.
+const getUTCDateKey = date => date.toISOString().slice(0, 10);
+
+
+// Update both charts using actual backend data.
+const updateDashboardCharts = (stats, period) => {
+
+    const activity = Array.isArray(stats.financialActivity)
+        ? stats.financialActivity
+        : [];
+
+    const activityByDate = new Map(
+        activity.map(item => [item.date, item])
+    );
+
+    const labels = [];
+    const incomeValues = [];
+    const expenseValues = [];
+
+    const startDate = new Date();
+
+    startDate.setUTCHours(0, 0, 0, 0);
+
+    startDate.setUTCDate(
+        startDate.getUTCDate() - (period - 1)
+    );
+
+    // Generate every date in the selected period.
+    for (let i = 0; i < period; i++) {
+
+        const date = new Date(startDate);
+
+        date.setUTCDate(startDate.getUTCDate() + i);
+
+        const dateKey = getUTCDateKey(date);
+
+        const dayData = activityByDate.get(dateKey);
+
+        labels.push(
+            date.toLocaleDateString("en-IN", {
+                day: "numeric",
+                month: "short",
+                timeZone: "UTC"
+            })
+        );
+
+        incomeValues.push(
+            dayData ? Number(dayData.income) || 0 : 0
+        );
+
+        expenseValues.push(
+            dayData ? Number(dayData.expense) || 0 : 0
+        );
+    }
+
+
+    // Update Financial Activity chart.
+    if (expenseChart) {
+
+        expenseChart.data.labels = labels;
+
+        expenseChart.data.datasets[0].data = incomeValues;
+
+        expenseChart.data.datasets[1].data = expenseValues;
+
+        expenseChart.update();
+    }
+
+
+    // Update Expense Categories chart.
+    const categories = Array.isArray(stats.expenseCategories)
+        ? stats.expenseCategories
+        : [];
+
+    if (categoryChart) {
+
+        categoryChart.data.labels = categories.map(
+            item => item.category
+        );
+
+        categoryChart.data.datasets[0].data = categories.map(
+            item => Number(item.amount) || 0
+        );
+
+        categoryChart.data.datasets[0].backgroundColor =
+            categories.map(
+                (_, index) =>
+                    categoryColors[index % categoryColors.length]
+            );
+
+        categoryChart.update();
+    }
+
+
+    // Update category legend.
+    if (categoryLegend) {
+
+        if (categories.length === 0) {
+
+            categoryLegend.innerHTML = `
+                <p class="category-empty-state"
+                   style="text-align:center; padding:16px;">
+                    No expense data for this period.
+                </p>
+            `;
+
+        } else {
+
+            categoryLegend.innerHTML = categories.map(
+                (category, index) => `
+
+                    <div class="legend-item">
+
+                        <span
+                            class="legend-color"
+                            style="background:${categoryColors[index % categoryColors.length]}"
+                        ></span>
+
+                        <span>
+                            ${escapeHTML(category.category)}
+                        </span>
+
+                        <strong>
+                            ${formatCurrency(category.amount)}
+                        </strong>
+
+                    </div>
+
+                `
+            ).join("");
+        }
+    }
+};
+
+
+// ==========================================
+// 8. INITIALIZE LUCIDE ICONS
+// ==========================================
+
 if (window.lucide) {
     lucide.createIcons();
 }
 
 
 // ==========================================
-// 8. Fetch Dashboard Statistics from Backend
+// 9. FETCH DASHBOARD STATISTICS
 // ==========================================
 
 const fetchDashboardStats = async () => {
+
     try {
-        const response = await authFetch("/api/dashboard/stats");
+
+        const selectedPeriod = Number(chartPeriod?.value) || 30;
+
+        const response = await authFetch(
+            `/api/dashboard/stats?period=${selectedPeriod}`
+        );
 
         if (!response.ok) {
             throw new Error("Failed to fetch dashboard statistics");
@@ -300,47 +686,70 @@ const fetchDashboardStats = async () => {
 
         const stats = result.data;
 
-        // Update dashboard cards
-        document.getElementById("totalBalance").textContent =
-            formatCurrency(stats.totalBalance);
 
-        document.getElementById("totalIncome").textContent =
-            formatCurrency(stats.totalIncome);
+        // Update all-time dashboard summary cards.
+        const totalBalance = document.getElementById("totalBalance");
 
-        document.getElementById("totalExpense").textContent =
-            formatCurrency(stats.totalExpense);
+        const totalIncome = document.getElementById("totalIncome");
 
-        document.getElementById("totalSavings").textContent =
-            formatCurrency(stats.totalSavings);
+        const totalExpense = document.getElementById("totalExpense");
+
+        const totalSavings = document.getElementById("totalSavings");
+
+
+        if (totalBalance) {
+            totalBalance.textContent =
+                formatCurrency(stats.totalBalance);
+        }
+
+        if (totalIncome) {
+            totalIncome.textContent =
+                formatCurrency(stats.totalIncome);
+        }
+
+        if (totalExpense) {
+            totalExpense.textContent =
+                formatCurrency(stats.totalExpense);
+        }
+
+        if (totalSavings) {
+            totalSavings.textContent =
+                formatCurrency(stats.totalSavings);
+        }
+
+
+        // Update charts using selected period.
+        updateDashboardCharts(stats, selectedPeriod);
 
     } catch (error) {
+
         console.error("Dashboard Error:", error.message);
     }
 };
 
 
-// Format amounts in Indian Rupees
-const formatCurrency = (amount) => {
-    return new Intl.NumberFormat("en-IN", {
-        style: "currency",
-        currency: "INR",
-        maximumFractionDigits: 0
-    }).format(amount);
-};
+// Refresh charts when period changes.
+if (chartPeriod) {
+
+    chartPeriod.addEventListener("change", () => {
+        fetchDashboardStats();
+    });
+}
 
 
-// Load dashboard data
+// Load dashboard data.
 fetchDashboardStats();
 
 
 // ==========================================
-// 9. Fetch Recent Transactions
+// 10. FETCH RECENT TRANSACTIONS
 // ==========================================
 
-
 const fetchRecentTransactions = async () => {
+
     try {
-       const response = await authFetch("/api/transactions");
+
+        const response = await authFetch("/api/transactions");
 
         if (!response.ok) {
             throw new Error("Failed to fetch transactions");
@@ -348,167 +757,252 @@ const fetchRecentTransactions = async () => {
 
         const result = await response.json();
 
-        const transactionList = document.getElementById("transactionList");
+        const transactionList =
+            document.getElementById("transactionList");
 
         if (!transactionList) return;
 
-        // Get selected filter
-        const filterValue = document.getElementById("transactionFilter").value;
 
-        // Apply income/expense filter
+        const filterValue =
+            document.getElementById("transactionFilter").value;
+
         const searchValue = document
-    .getElementById("transactionSearch")
-    .value.toLowerCase()
-    .trim();
+            .getElementById("transactionSearch")
+            .value
+            .toLowerCase()
+            .trim();
 
-const filteredTransactions = result.data.filter(transaction => {
 
-    const matchesType =
-        filterValue === "all" || transaction.type === filterValue;
+        const filteredTransactions = result.data.filter(
+            transaction => {
 
-    const matchesSearch =
-        transaction.title.toLowerCase().includes(searchValue) ||
-        transaction.category.toLowerCase().includes(searchValue);
+                const matchesType =
+                    filterValue === "all" ||
+                    transaction.type === filterValue;
 
-    return matchesType && matchesSearch;
-});
+                const matchesSearch =
+                    transaction.title.toLowerCase().includes(searchValue) ||
+                    transaction.category.toLowerCase().includes(searchValue);
+
+                return matchesType && matchesSearch;
+            }
+        );
+
 
         if (filteredTransactions.length === 0) {
+
             transactionList.innerHTML = `
                 <tr>
-                    <td colspan="6" style="text-align:center; padding:25px;">
+                    <td colspan="7"
+                        style="text-align:center; padding:25px;">
                         No transactions found.
                     </td>
                 </tr>
             `;
+
             return;
         }
 
-        
-        transactionList.innerHTML = filteredTransactions.slice(0, 5).map(transaction => `
-            <tr>
-                <td>${escapeHTML(transaction.title)}</td>
-                <td>${escapeHTML(transaction.category)}</td>
-                <td>${new Date(transaction.date).toLocaleDateString("en-IN")}</td>
-              <td class="${transaction.type === "income" ? "income-amount" : "expense-amount"}">
-                    ${transaction.type === "income" ? "+" : "-"}${formatCurrency(transaction.amount)}
-                </td>
-                <td>${transaction.type === "income" ? "Income" : "Expense"}</td>
-                <td>${escapeHTML(transaction.description || "No remark")}</td>
-                
-                <td>
-                    <button
-                        class="transaction-edit-btn"
-                        data-id="${transaction._id}"
-                        type="button"
-                    >
-                        Edit
-                    </button>
 
-                    <button
-                        class="transaction-delete-btn"
-                        data-id="${transaction._id}"
-                        type="button"
-                    >
-                        Delete
-                    </button>
-                </td>
+        transactionList.innerHTML = filteredTransactions
+            .slice(0, 5)
+            .map(transaction => `
 
-            </tr>
-        `).join("");
+                <tr>
+
+                    <td>
+                        ${escapeHTML(transaction.title)}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(transaction.category)}
+                    </td>
+
+                    <td>
+                        ${new Date(transaction.date).toLocaleDateString("en-IN")}
+                    </td>
+
+                    <td class="${transaction.type === "income" ? "income-amount" : "expense-amount"}">
+
+                        ${transaction.type === "income" ? "+" : "-"}
+
+                        ${formatCurrency(transaction.amount)}
+
+                    </td>
+
+                    <td>
+                        ${transaction.type === "income" ? "Income" : "Expense"}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(transaction.description || "No remark")}
+                    </td>
+
+                    <td>
+
+                        <button
+                            class="transaction-edit-btn"
+                            data-id="${transaction._id}"
+                            type="button"
+                        >
+                            Edit
+                        </button>
+
+                        <button
+                            class="transaction-delete-btn"
+                            data-id="${transaction._id}"
+                            type="button"
+                        >
+                            Delete
+                        </button>
+
+                    </td>
+
+                </tr>
+
+            `).join("");
+
     } catch (error) {
+
         console.error("Transaction Error:", error.message);
     }
 };
 
 
-
-// Prevent HTML injection when displaying transaction text
-const escapeHTML = (value) => {
-    return String(value).replace(/[&<>"']/g, (character) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[character]);
-};
-
-
-// Load recent transactions
+// Load recent transactions.
 fetchRecentTransactions();
 
 
-// ================= TRANSACTION MODAL =================
+// ==========================================
+// 11. TRANSACTION MODAL
+// ==========================================
 
-const transactionModal = document.getElementById("transactionModal");
-const addTransactionBtn = document.getElementById("addTransactionBtn");
-const closeModalBtn = document.getElementById("closeModalBtn");
-const cancelModalBtn = document.getElementById("cancelModalBtn");
+const transactionModal =
+    document.getElementById("transactionModal");
 
-// Open modal
-addTransactionBtn.addEventListener("click", () => {
-    transactionModal.classList.add("active");
-});
+const addTransactionBtn =
+    document.getElementById("addTransactionBtn");
 
-// Close modal
+const closeModalBtn =
+    document.getElementById("closeModalBtn");
+
+const cancelModalBtn =
+    document.getElementById("cancelModalBtn");
+
+
+// Open modal.
+if (addTransactionBtn && transactionModal) {
+
+    addTransactionBtn.addEventListener("click", () => {
+        transactionModal.classList.add("active");
+    });
+}
+
+
+// Close modal.
 const closeTransactionModal = () => {
-    transactionModal.classList.remove("active");
+
+    if (transactionModal) {
+        transactionModal.classList.remove("active");
+    }
 };
 
-closeModalBtn.addEventListener("click", closeTransactionModal);
-cancelModalBtn.addEventListener("click", closeTransactionModal);
+closeModalBtn?.addEventListener("click", closeTransactionModal);
 
-// Close modal when clicking outside
-transactionModal.addEventListener("click", (event) => {
+cancelModalBtn?.addEventListener("click", closeTransactionModal);
+
+
+// Close modal when clicking outside.
+transactionModal?.addEventListener("click", (event) => {
+
     if (event.target === transactionModal) {
         closeTransactionModal();
     }
 });
 
-// Close modal with Escape key
+
+// Close modal with Escape key.
 document.addEventListener("keydown", (event) => {
+
     if (event.key === "Escape") {
         closeTransactionModal();
     }
 });
 
 
-// Set today's date in the transaction form
-const transactionDateInput = document.getElementById("transactionDate");
+// Set today's date in transaction form.
+const transactionDateInput =
+    document.getElementById("transactionDate");
 
-transactionDateInput.value = new Date().toISOString().split("T")[0];
+if (transactionDateInput) {
+
+    transactionDateInput.value =
+        new Date().toISOString().split("T")[0];
+}
 
 
+// ==========================================
+// 12. SAVE TRANSACTION
+// ==========================================
 
-// ================= SAVE TRANSACTION =================
+const transactionForm =
+    document.getElementById("transactionForm");
 
-const transactionForm = document.getElementById("transactionForm");
+let editingTransactionId = null;
 
-transactionForm.addEventListener("submit", async (event) => {
+
+transactionForm?.addEventListener("submit", async (event) => {
+
     event.preventDefault();
 
+
     const transactionData = {
-        title: document.getElementById("transactionTitle").value.trim(),
-        amount: Number(document.getElementById("transactionAmount").value),
-        type: document.getElementById("transactionType").value,
-        category: document.getElementById("transactionCategory").value.trim(),
-        date: document.getElementById("transactionDate").value,
-        description: document.getElementById("transactionDescription").value.trim()
+
+        title: document
+            .getElementById("transactionTitle")
+            .value.trim(),
+
+        amount: Number(
+            document.getElementById("transactionAmount").value
+        ),
+
+        type: document
+            .getElementById("transactionType")
+            .value,
+
+        category: document
+            .getElementById("transactionCategory")
+            .value.trim(),
+
+        date: document
+            .getElementById("transactionDate")
+            .value,
+
+        description: document
+            .getElementById("transactionDescription")
+            .value.trim()
     };
 
+
     try {
-        
+
         const url = editingTransactionId
             ? `/api/transactions/${editingTransactionId}`
             : "/api/transactions";
 
-        const method = editingTransactionId ? "PUT" : "POST";
+        const method = editingTransactionId
+            ? "PUT"
+            : "POST";
+
+
         const response = await authFetch(url, {
+
             method: method,
+
             headers: {
                 "Content-Type": "application/json"
             },
+
             body: JSON.stringify(transactionData)
         });
 
@@ -516,153 +1010,220 @@ transactionForm.addEventListener("submit", async (event) => {
         const result = await response.json();
 
         if (!response.ok || !result.success) {
-            throw new Error(result.message || "Failed to save transaction");
+
+            throw new Error(
+                result.message || "Failed to save transaction"
+            );
         }
 
-        
-                alert(
-                    editingTransactionId
-                        ? "Transaction updated successfully!"
-                        : "Transaction added successfully!"
-                );
 
-                editingTransactionId = null;
-
-                transactionForm.reset();
-
-                document.querySelector(".modal-header h2").textContent = "Add Transaction";
-
-                document.querySelector(
-                    "#transactionForm button[type='submit']"
-                ).textContent = "Save Transaction";
-
-        transactionDateInput.value = new Date().toISOString().split("T")[0];
-
-        closeTransactionModal();
-
-        // Refresh dashboard data
-        fetchDashboardStats();
-        fetchRecentTransactions();
-
-    } catch (error) {
-        console.error("Save Transaction Error:", error.message);
-        alert(error.message);
-    }
-});
-
-
-
-// Filter transactions when selection changes
-const transactionFilter = document.getElementById("transactionFilter");
-
-transactionFilter.addEventListener("change", () => {
-    fetchRecentTransactions();
-});
-
-
-
-// ================= TRANSACTION SEARCH =================
-
-const transactionSearch = document.getElementById("transactionSearch");
-
-transactionSearch.addEventListener("input", () => {
-    fetchRecentTransactions();
-});
-
-
-// ================= EDIT TRANSACTION =================
-
-let editingTransactionId = null;
-
-document.getElementById("transactionList").addEventListener("click", async (event) => {
-
-    const editButton = event.target.closest(".transaction-edit-btn");
-
-    if (!editButton) return;
-
-    editingTransactionId = editButton.dataset.id;
-
-    try {
-        const response = await authFetch("/api/transactions");
-
-        if (!response.ok) {
-            throw new Error("Failed to fetch transaction");
-        }
-
-        const result = await response.json();
-
-        const transaction = result.data.find(
-            item => item._id === editingTransactionId
+        alert(
+            editingTransactionId
+                ? "Transaction updated successfully!"
+                : "Transaction added successfully!"
         );
 
-        if (!transaction) {
-            throw new Error("Transaction not found");
-        }
 
-        // Fill the existing form
-        document.getElementById("transactionTitle").value = transaction.title;
-        document.getElementById("transactionAmount").value = transaction.amount;
-        document.getElementById("transactionType").value = transaction.type;
-        document.getElementById("transactionCategory").value = transaction.category;
-        document.getElementById("transactionDate").value =
-            new Date(transaction.date).toISOString().split("T")[0];
-        document.getElementById("transactionDescription").value =
-            transaction.description || "";
+        editingTransactionId = null;
 
-        // Change modal heading and button text
-        document.querySelector(".modal-header h2").textContent = "Edit Transaction";
+        transactionForm.reset();
+
+
+        document.querySelector(".modal-header h2").textContent =
+            "Add Transaction";
+
 
         document.querySelector(
             "#transactionForm button[type='submit']"
-        ).textContent = "Update Transaction";
-
-        transactionModal.classList.add("active");
-
-    } catch (error) {
-        console.error("Edit Transaction Error:", error.message);
-        alert(error.message);
-    }
-});
+        ).textContent = "Save Transaction";
 
 
+        if (transactionDateInput) {
 
-// ================= DELETE TRANSACTION =================
-
-document.getElementById("transactionList").addEventListener("click", async (event) => {
-
-    const deleteButton = event.target.closest(".transaction-delete-btn");
-
-    if (!deleteButton) return;
-
-    const transactionId = deleteButton.dataset.id;
-
-    // Ask for confirmation
-    const confirmDelete = confirm(
-        "Are you sure you want to delete this transaction?"
-    );
-
-    if (!confirmDelete) return;
-
-    try {
-        const response = await authFetch(`/api/transactions/${transactionId}`, {
-            method: "DELETE"
-        });
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-            throw new Error(result.message || "Failed to delete transaction");
+            transactionDateInput.value =
+                new Date().toISOString().split("T")[0];
         }
 
-        alert("Transaction deleted successfully!");
 
-        // Refresh dashboard
+        closeTransactionModal();
+
+
+        // Refresh dashboard and transactions.
         fetchDashboardStats();
+
         fetchRecentTransactions();
 
+
     } catch (error) {
-        console.error("Delete Transaction Error:", error.message);
+
+        console.error("Save Transaction Error:", error.message);
+
         alert(error.message);
     }
 });
 
+
+// ==========================================
+// 13. TRANSACTION FILTER
+// ==========================================
+
+const transactionFilter =
+    document.getElementById("transactionFilter");
+
+transactionFilter?.addEventListener("change", () => {
+
+    fetchRecentTransactions();
+});
+
+
+// ==========================================
+// 14. TRANSACTION SEARCH
+// ==========================================
+
+const transactionSearch =
+    document.getElementById("transactionSearch");
+
+transactionSearch?.addEventListener("input", () => {
+
+    fetchRecentTransactions();
+});
+
+
+// ==========================================
+// 15. EDIT TRANSACTION
+// ==========================================
+
+document.getElementById("transactionList")
+    ?.addEventListener("click", async (event) => {
+
+        const editButton =
+            event.target.closest(".transaction-edit-btn");
+
+        if (!editButton) return;
+
+
+        editingTransactionId = editButton.dataset.id;
+
+
+        try {
+
+            const response = await authFetch("/api/transactions");
+
+            if (!response.ok) {
+                throw new Error("Failed to fetch transaction");
+            }
+
+            const result = await response.json();
+
+            const transaction = result.data.find(
+                item => item._id === editingTransactionId
+            );
+
+
+            if (!transaction) {
+                throw new Error("Transaction not found");
+            }
+
+
+            // Fill the existing form.
+            document.getElementById("transactionTitle").value =
+                transaction.title;
+
+            document.getElementById("transactionAmount").value =
+                transaction.amount;
+
+            document.getElementById("transactionType").value =
+                transaction.type;
+
+            document.getElementById("transactionCategory").value =
+                transaction.category;
+
+            document.getElementById("transactionDate").value =
+                new Date(transaction.date).toISOString().split("T")[0];
+
+            document.getElementById("transactionDescription").value =
+                transaction.description || "";
+
+
+            // Change modal heading and button text.
+            document.querySelector(".modal-header h2").textContent =
+                "Edit Transaction";
+
+
+            document.querySelector(
+                "#transactionForm button[type='submit']"
+            ).textContent = "Update Transaction";
+
+
+            transactionModal.classList.add("active");
+
+
+        } catch (error) {
+
+            console.error("Edit Transaction Error:", error.message);
+
+            alert(error.message);
+        }
+    });
+
+
+// ==========================================
+// 16. DELETE TRANSACTION
+// ==========================================
+
+document.getElementById("transactionList")
+    ?.addEventListener("click", async (event) => {
+
+        const deleteButton =
+            event.target.closest(".transaction-delete-btn");
+
+        if (!deleteButton) return;
+
+
+        const transactionId = deleteButton.dataset.id;
+
+
+        // Ask for confirmation.
+        const confirmDelete = confirm(
+            "Are you sure you want to delete this transaction?"
+        );
+
+        if (!confirmDelete) return;
+
+
+        try {
+
+            const response = await authFetch(
+                `/api/transactions/${transactionId}`,
+                {
+                    method: "DELETE"
+                }
+            );
+
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+
+                throw new Error(
+                    result.message || "Failed to delete transaction"
+                );
+            }
+
+
+            alert("Transaction deleted successfully!");
+
+
+            // Refresh dashboard and transactions.
+            fetchDashboardStats();
+
+            fetchRecentTransactions();
+
+
+        } catch (error) {
+
+            console.error("Delete Transaction Error:", error.message);
+
+            alert(error.message);
+        }
+    });

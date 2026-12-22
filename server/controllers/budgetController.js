@@ -59,6 +59,13 @@ const updateBudget = async (req, res) => {
             }
         });
 
+        if (Object.keys(updates).length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide at least one field to update."
+            });
+        }
+
         const budget = await Budget.findOneAndUpdate(
             {
                 _id: req.params.id,

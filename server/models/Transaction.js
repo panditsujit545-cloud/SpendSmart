@@ -15,10 +15,11 @@ const transactionSchema = new mongoose.Schema(
             trim: true
         },
 
-        amount: {
+       amount: {
             type: Number,
             required: true,
-            min: 0
+            min: 0.01,
+            max: 1000000000
         },
 
         type: {

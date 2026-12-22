@@ -1,4 +1,3 @@
-
 const dotenv = require("dotenv");
 
 // Load environment variables FIRST
@@ -13,9 +12,15 @@ const transactionRoutes = require("./routes/transactionRoutes");
 const budgetRoutes = require("./routes/budgetRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
 const authRoutes = require("./routes/authRoutes");
+const helmet = require("helmet");
 
 // Initialize Express
 const app = express();
+
+
+app.use(helmet({
+    contentSecurityPolicy: false
+}));
 
 // Middleware
 app.use(express.json());
