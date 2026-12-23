@@ -312,7 +312,9 @@ if (response.status === 401) {
 
         if (imageUrl) {
 
-            profileAvatarImage.src = imageUrl;
+            profileAvatarImage.src = imageUrl.startsWith("http")
+            ? imageUrl
+            : new URL(imageUrl, "https://spendsmart-mrj1.onrender.com").href;
             profileAvatarImage.hidden = false;
             profileAvatarInitials.hidden = true;
 
