@@ -31,22 +31,23 @@ I built SpendSmart using JavaScript, Node.js, Express.js, and MongoDB, with a fo
 | Email Service | Nodemailer, Brevo SMTP |
 | Tools | Git, GitHub, VS Code, Hoppscotch |
 
-## 📸 A Look Inside
+## 📸 Screenshots
 
 ### Dashboard
-![SpendSmart Dashboard](screenshots/dashboard.png)
+![SpendSmart Dashboard](public/screenshots/dashboard.png)
 
 ### Transactions
-![SpendSmart Transactions](screenshots/transactions.png)
+![SpendSmart Transactions](public/screenshots/transactions.png)
 
 ### Budgets
-![SpendSmart Budgets](screenshots/budgets.png)
+![SpendSmart Budgets](public/screenshots/budgets.png)
 
 ### Reports
-![SpendSmart Reports](screenshots/reports.png)
+![SpendSmart Reports](public/screenshots/reports.png)
 
 ### Profile
-![SpendSmart Profile](screenshots/profile.png)
+![SpendSmart Profile](public/screenshots/profile.png)
+
 
 ## ⚙️ Getting Started
 
