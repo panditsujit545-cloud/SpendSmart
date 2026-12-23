@@ -83,7 +83,7 @@ const getDashboardStats = async (req, res) => {
                         $dateToString: {
                             format: "%Y-%m-%d",
                             date: "$date",
-                            timezone: "UTC"
+                            timezone: "Asia/Kolkata"
                         }
                     },
 

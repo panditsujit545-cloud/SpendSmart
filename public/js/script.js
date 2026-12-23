@@ -522,7 +522,13 @@ const escapeHTML = (value) => {
 // ==========================================
 
 // Convert a date to YYYY-MM-DD using UTC.
-const getUTCDateKey = date => date.toISOString().slice(0, 10);
+const getLocalDateKey = date => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+};
 
 
 // Update both charts using actual backend data.
@@ -540,7 +546,7 @@ const updateDashboardCharts = (stats, period) => {
     const incomeValues = [];
     const expenseValues = [];
 
-    const startDate = new Date();
+   const startDate = new Date();
 
     startDate.setUTCHours(0, 0, 0, 0);
 
@@ -553,9 +559,9 @@ const updateDashboardCharts = (stats, period) => {
 
         const date = new Date(startDate);
 
-        date.setUTCDate(startDate.getUTCDate() + i);
+       date.setDate(startDate.getDate() + i);
 
-        const dateKey = getUTCDateKey(date);
+        const dateKey = getLocalDateKey(date);
 
         const dayData = activityByDate.get(dateKey);
 
