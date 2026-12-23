@@ -422,8 +422,19 @@ if (expenseChartCanvas && window.Chart) {
                             weight: "500"
                         },
 
-                        maxTicksLimit: 12,
-                        includeBounds: true
+                        autoSkip: false,
+
+                        maxRotation: 0,
+
+                        callback: function(value, index) {
+                            const lastIndex = this.chart.data.labels.length - 1;
+
+                            if (index % 3 === 0 || index === lastIndex) {
+                                return this.getLabelForValue(value);
+                            }
+
+                            return "";
+                        }
                     },
 
                     grid: {
