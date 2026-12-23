@@ -422,7 +422,8 @@ if (expenseChartCanvas && window.Chart) {
                             weight: "500"
                         },
 
-                        maxTicksLimit: 10
+                        maxTicksLimit: 12,
+                        includeBounds: true
                     },
 
                     grid: {
