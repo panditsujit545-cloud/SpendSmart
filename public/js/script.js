@@ -110,7 +110,12 @@ function updateDashboardAvatar(name, picture) {
                 dashboardAvatarInitial.hidden = false;
             };
 
-            dashboardAvatarImage.src = picture;
+            dashboardAvatarImage.src = picture.startsWith("http")
+                ? picture
+                : new URL(
+                    picture,
+                    "https://spendsmart-mrj1.onrender.com"
+                ).href;
 
         } else {
 
