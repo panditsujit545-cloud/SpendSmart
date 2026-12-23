@@ -158,8 +158,8 @@ transactionForm.addEventListener("submit", async (event) => {
     const isEditing = editingTransactionId !== null;
 
     const url = isEditing
-        ? `/api/transactions/${editingTransactionId}`
-        : "/api/transactions";
+        ? `https://spendsmart-mrj1.onrender.com/api/transactions/${editingTransactionId}`
+        : "https://spendsmart-mrj1.onrender.com/api/transactions";
 
     const method = isEditing ? "PUT" : "POST";
 
@@ -216,7 +216,7 @@ const formatCurrency = (amount) => {
 
 const fetchTransactions = async () => {
     try {
-        const response = await authFetch("/api/transactions");
+        const response = await authFetch("https://spendsmart-mrj1.onrender.com/api/transactions");
 
         if (!response.ok) {
             throw new Error("Failed to fetch transactions");
@@ -424,7 +424,7 @@ const displayTransactions = () => {
 
     try {
         const response = await authFetch(
-            `/api/transactions/${transaction._id}`,
+            `https://spendsmart-mrj1.onrender.com/api/transactions/${transaction._id}`,
             {
                 method: "DELETE"
             }

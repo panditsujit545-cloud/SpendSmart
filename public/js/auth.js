@@ -16,7 +16,7 @@ const isAuthPage =
 
 if (currentToken && isAuthPage) {
 
-    fetch("/api/auth/verify", {
+    fetch("https://spendsmart-mrj1.onrender.com/api/auth/verify", {
         method: "GET",
         headers: {
             Authorization: `Bearer ${currentToken}`
@@ -70,7 +70,7 @@ if (loginForm) {
             loginButton.disabled = true;
             loginButton.textContent = "Logging in...";
 
-            const response = await fetch("/api/auth/login", {
+            const response = await fetch("https://spendsmart-mrj1.onrender.com/api/auth/login", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -149,7 +149,7 @@ if (registerForm) {
             registerButton.disabled = true;
             registerButton.textContent = "Creating account...";
 
-            const response = await fetch("/api/auth/register", {
+            const response = await fetch("https://spendsmart-mrj1.onrender.com/api/auth/register", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -230,7 +230,7 @@ if (forgotPasswordForm) {
 
             message.textContent = "";
 
-            const response = await fetch("/api/auth/forgot-password", {
+            const response = await fetch("https://spendsmart-mrj1.onrender.com/api/auth/forgot-password", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -346,7 +346,7 @@ if (resetPasswordForm) {
 
             message.textContent = "";
 
-            const response = await fetch("/api/auth/reset-password", {
+            const response = await fetch("https://spendsmart-mrj1.onrender.com/api/auth/reset-password", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"

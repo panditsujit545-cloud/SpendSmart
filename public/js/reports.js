@@ -214,7 +214,7 @@ const updateMonthlyTrendChart = (transactions) => {
 };
 const fetchReportData = async () => {
     try {
-        const response = await authFetch("/api/transactions");
+        const response = await authFetch("https://spendsmart-mrj1.onrender.com/api/transactions");
 
         if (!response.ok) {
             throw new Error("Failed to fetch transactions");
@@ -310,7 +310,7 @@ const exportReportBtn = document.getElementById("exportReportBtn");
 if (exportReportBtn) {
     exportReportBtn.addEventListener("click", async () => {
         try {
-            const response = await authFetch("/api/transactions");
+            const response = await authFetch("https://spendsmart-mrj1.onrender.com/api/transactions");
 
             if (!response.ok) {
                 throw new Error("Failed to fetch transactions");
@@ -454,7 +454,7 @@ const exportPdfBtn = document.getElementById("exportPdfBtn");
 if (exportPdfBtn) {
     exportPdfBtn.addEventListener("click", async () => {
         try {
-            const response = await authFetch("/api/transactions");
+            const response = await authFetch("https://spendsmart-mrj1.onrender.com/api/transactions");
 
             if (!response.ok) {
                 throw new Error("Failed to fetch transactions");

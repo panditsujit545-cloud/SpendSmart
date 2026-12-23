@@ -129,7 +129,7 @@ async function loadDashboardProfile() {
 
     try {
 
-        const response = await fetch("/api/auth/profile", {
+        const response = await fetch("https://spendsmart-mrj1.onrender.com/api/auth/profile", {
             headers: {
                 Authorization: `Bearer ${localStorage.getItem("spendsmart-token")}`
             }
@@ -671,7 +671,7 @@ const fetchDashboardStats = async () => {
         const selectedPeriod = Number(chartPeriod?.value) || 30;
 
         const response = await authFetch(
-            `/api/dashboard/stats?period=${selectedPeriod}`
+            `https://spendsmart-mrj1.onrender.com/api/dashboard/stats?period=${selectedPeriod}`
         );
 
         if (!response.ok) {
@@ -749,7 +749,7 @@ const fetchRecentTransactions = async () => {
 
     try {
 
-        const response = await authFetch("/api/transactions");
+        const response = await authFetch("https://spendsmart-mrj1.onrender.com/api/transactions");
 
         if (!response.ok) {
             throw new Error("Failed to fetch transactions");
@@ -987,8 +987,8 @@ transactionForm?.addEventListener("submit", async (event) => {
     try {
 
         const url = editingTransactionId
-            ? `/api/transactions/${editingTransactionId}`
-            : "/api/transactions";
+            ? `https://spendsmart-mrj1.onrender.com/api/transactions/${editingTransactionId}`
+            : "https://spendsmart-mrj1.onrender.com/api/transactions";
 
         const method = editingTransactionId
             ? "PUT"
@@ -1107,7 +1107,7 @@ document.getElementById("transactionList")
 
         try {
 
-            const response = await authFetch("/api/transactions");
+            const response = await authFetch("https://spendsmart-mrj1.onrender.com/api/transactions");
 
             if (!response.ok) {
                 throw new Error("Failed to fetch transaction");
@@ -1194,7 +1194,7 @@ document.getElementById("transactionList")
         try {
 
             const response = await authFetch(
-                `/api/transactions/${transactionId}`,
+                `https://spendsmart-mrj1.onrender.com/api/transactions/${transactionId}`,
                 {
                     method: "DELETE"
                 }

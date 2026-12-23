@@ -1,5 +1,5 @@
 const dotenv = require("dotenv");
-
+const cors = require("cors");
 // Load environment variables FIRST
 dotenv.config();
 
@@ -22,10 +22,18 @@ app.use(helmet({
     contentSecurityPolicy: false
 }));
 
+app.use(cors({
+    origin: [
+        "http://localhost:5000",
+        "https://spendsmart-frontend-omvs.onrender.com"
+    ]
+}));
+
 // Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// API Routes
 // API Routes
 app.use("/api/transactions", transactionRoutes);
 app.use("/api/budgets", budgetRoutes);

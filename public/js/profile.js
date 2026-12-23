@@ -206,7 +206,7 @@ if (changePasswordForm) {
 
             passwordMessage.textContent = "";
 
-            const response = await fetch("/api/auth/change-password", {
+            const response = await fetch("https://spendsmart-mrj1.onrender.com/api/auth/change-password", {
     method: "PUT",
     headers: {
         "Content-Type": "application/json",
@@ -347,7 +347,7 @@ if (response.status === 401) {
 
         try {
 
-            const response = await fetch("/api/auth/profile", {
+            const response = await fetch("https://spendsmart-mrj1.onrender.com/api/auth/profile", {
                 headers: {
                     Authorization: `Bearer ${authToken}`
                 }
@@ -445,7 +445,7 @@ if (response.status === 401) {
 
             formData.append("profilePicture", file);
 
-            const response = await fetch("/api/auth/profile-picture", {
+            const response = await fetch("https://spendsmart-mrj1.onrender.com/api/auth/profile-picture", {
                 method: "PUT",
                 headers: {
                     Authorization: `Bearer ${authToken}`
@@ -622,7 +622,7 @@ if (response.status === 401) {
                     submitButton.textContent = "Saving...";
                 }
 
-                const response = await fetch("/api/auth/profile", {
+                const response = await fetch("https://spendsmart-mrj1.onrender.com/api/auth/profile", {
                     method: "PUT",
                     headers: {
                         "Content-Type": "application/json",

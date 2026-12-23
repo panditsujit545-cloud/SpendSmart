@@ -140,8 +140,8 @@ try {
     const isEditing = editingBudgetId !== null;
 
     const url = isEditing
-        ? `/api/budgets/${editingBudgetId}`
-        : "/api/budgets";
+        ? `https://spendsmart-mrj1.onrender.com/api/budgets/${editingBudgetId}`
+        : "https://spendsmart-mrj1.onrender.com/api/budgets";
 
     const response = await authFetch(url, {
         method: isEditing ? "PUT" : "POST",
@@ -190,7 +190,7 @@ try {
 
 const fetchBudgets = async () => {
     try {
-        const response = await authFetch("/api/budgets");
+        const response = await authFetch("https://spendsmart-mrj1.onrender.com/api/budgets");
 
         if (!response.ok) {
             throw new Error("Failed to fetch budgets");
@@ -222,7 +222,7 @@ const fetchBudgets = async () => {
             formatCurrency(totalBudgetAmount);
 
             // Fetch transactions
-            const transactionResponse = await authFetch("/api/transactions");
+            const transactionResponse = await authFetch("https://spendsmart-mrj1.onrender.com/api/transactions");
             const transactionResult = await transactionResponse.json();
 
             if (!transactionResponse.ok || !transactionResult.success) {
@@ -403,7 +403,7 @@ document.getElementById("budgetList").addEventListener("click", async (event) =>
 
     try {
         // Fetch all budgets
-        const response = await authFetch("/api/budgets");
+        const response = await authFetch("https://spendsmart-mrj1.onrender.com/api/budgets");
         const result = await response.json();
 
         if (!response.ok || !result.success) {
@@ -457,7 +457,7 @@ document.getElementById("budgetList").addEventListener("click", async (event) =>
     if (!confirmDelete) return;
 
     try {
-        const response = await authFetch(`/api/budgets/${budgetId}`, {
+        const response = await authFetch(`https://spendsmart-mrj1.onrender.com/api/budgets/${budgetId}`, {
             method: "DELETE"
         });
 
